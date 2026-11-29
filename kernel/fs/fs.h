@@ -67,11 +67,32 @@ _Static_assert(sizeof(fs_entry_t) == 64, "fs_entry_t must be 64 byte");
 _Static_assert(sizeof(fs_extent_t) == 8, "fs_extent_t must be 8 byte");
 
 void fs_init_disk();
-
 void fs_new_entry(int8 *path, int8 *name, uint8 type);
-
-uint32 fs_get_lba(fs_index_t *index, uint32 sector);
-
 void fs_ls(int8 *path);
 
+uint32 fs_get_lba(fs_index_t *index, uint32 sector);
+uint32 fs_sector_size();
+fs_node_t *fs_root();
+fs_superblock_t *fs_superblock();
+
+fs_t *fs_fs();
+
+uint32 fs_read(int8 *path, uint32 offset, void *buffer, uint32 len);
+uint32 fs_read_h(uint32 index_lba, uint32 offset, void *buffer, uint32 len);
+void fs_write(fs_node_t *node, uint32 offset, void *data, uint32 len);
+
+uint32 fs_update_sector(fs_node_t *node, uint32 sector, uint16 offset,
+                        void *data, uint16 len);
+
+void fs_alloc_extent(fs_extent_t *extent);
+
+void fs_mark_used(uint32 lba);
+void fs_bitmap_load();
+void fs_bitmap_flush();
+
+uint32 fs_sectors_needed(uint32 size);
+
+int32 fs_resolve(int8 *path, fs_node_t *node);
+
+uint32 fs_map_sector(uint32 index_lba, uint32 sec_id);
 #endif
