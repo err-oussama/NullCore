@@ -114,8 +114,8 @@ int32 fs_resolve(int8 *path, fs_node_t *node) {
     memcpy(path + si, name, ei - si);
     do {
       ata_read_sector(entry.index_lba, idx);
-      for (uint32 i = 0; i < FS_EXTENTS_MAX; i++) {
-        fs_extent_t *extent = &idx->extents[i];
+      for (uint32 extent_i = 0; extent_i < FS_EXTENTS_MAX; extent_i++) {
+        fs_extent_t *extent = &idx->extents[extent_i];
         if (!extent->start)
           break;
         uint32 start = extent->start;
@@ -123,22 +123,22 @@ int32 fs_resolve(int8 *path, fs_node_t *node) {
         for (uint32 sec = start; sec < end; sec++) {
           ata_read_sector(sec, buff);
           uint32 offset = 0;
-          for (uint32 v = 0; v < 8; v++) {
-            if (buff[i].index_lba == 0)
+          for (uint32 entry_i = 0; entry_i < 8; entry_i++) {
+            if (!buff[entry_i].index_lba)
+              break;
+            if (memcmp(buff[entry_i].name, name, ei - si)){
+              offset += sizeof(fs_entry_t);
               continue;
-            if (!memcmp(buff[v].name, name, ei - si)) {
-              memcpy(&buff[v], &entry, sizeof(fs_entry_t));
-              if (ei < strlen(path))
-                continue;
-
-              memcpy(&buff[v], &node->entry, sizeof(fs_entry_t));
-              node->entry_lba = sec;
-              node->entry_offset = offset;
-              pmm_free(idx, 1);
-              pmm_free(buff, 1);
-              return 0;
             }
-            offset += sizeof(fs_entry_t);
+            memcpy(&buff[entry_i], &entry, sizeof(fs_entry_t));
+            if (ei < strlen(path))
+              continue;
+            memcpy(&buff[entry_i], &node->entry, sizeof(fs_entry_t));
+            node->entry_lba = sec;
+            node->entry_offset = offset;
+            pmm_free(idx, 1);
+            pmm_free(buff, 1);
+            return 0;
           }
         }
       }
