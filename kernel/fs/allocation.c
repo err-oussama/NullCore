@@ -6,14 +6,30 @@
 void fs_mark_used(uint32 lba) {
   fs_fs()->bitmap[lba / 8] |= (0x1 << (lba % 8));
 }
-static void fs_mark_free(uint32 lba) {
+
+void fs_mark_free(uint32 lba) {
   fs_fs()->bitmap[lba / 8] &= ~(0x1 << (lba % 8));
 }
+
 static uint8 fs_is_used(uint32 lba) {
   return (fs_fs()->bitmap[lba / 8] >> (lba % 8)) & 1;
 }
 
-static void fs_free_extent(fs_extent_t *extent) {
+void fs_bitmap_load() {
+  fs_fs()->bitmap_frames = pmm_frame_for(fs_fs()->sb.bitmap_bytes);
+  fs_fs()->bitmap = pmm_alloc(fs_fs()->bitmap_frames);
+  if (!fs_fs()->bitmap)
+    kprintf("FS bitmap allocation faild\n");
+  ata_read_sectors(fs_fs()->sb.bitmap_start, fs_fs()->sb.bitmap_sectors,
+                   fs_fs()->bitmap);
+}
+
+void fs_bitmap_flush() {
+  ata_write_sectors(fs_fs()->sb.bitmap_start, fs_fs()->sb.bitmap_sectors,
+                    fs_fs()->bitmap);
+}
+
+void fs_free_extent(fs_extent_t *extent) {
   for (uint32 i = 0; i < extent->count; i++)
     fs_mark_free(extent->start + i);
 }
@@ -48,18 +64,4 @@ void fs_alloc_extent(fs_extent_t *extent) {
   extent->count = best_count;
   for (uint32 i = 0; i < best_count; i++)
     fs_mark_used(extent->start + i);
-}
-
-void fs_bitmap_load() {
-  fs_fs()->bitmap_frames = pmm_frame_for(fs_fs()->sb.bitmap_bytes);
-  fs_fs()->bitmap = pmm_alloc(fs_fs()->bitmap_frames);
-  if (!fs_fs()->bitmap)
-    kprintf("FS bitmap allocation faild\n");
-  ata_read_sectors(fs_fs()->sb.bitmap_start, fs_fs()->sb.bitmap_sectors,
-                   fs_fs()->bitmap);
-}
-
-void fs_bitmap_flush() {
-  ata_write_sectors(fs_fs()->sb.bitmap_start, fs_fs()->sb.bitmap_sectors,
-                    fs_fs()->bitmap);
 }

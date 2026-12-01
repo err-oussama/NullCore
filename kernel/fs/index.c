@@ -1,3 +1,4 @@
+#include "types.h"
 #include <ata.h>
 #include <fs.h>
 #include <kprint.h>
@@ -72,6 +73,8 @@ uint32 fs_map_sector(uint32 index_lba, uint32 sec_id) {
 
 int32 fs_resolve(int8 *path, fs_node_t *node) {
 
+  int32 is_found = -1;
+
   if (path[0] != '/') {
     LOG("path should start with '/'\n");
     return -1;
@@ -134,9 +137,8 @@ int32 fs_resolve(int8 *path, fs_node_t *node) {
             memcpy(&buff[entry_i], &node->entry, sizeof(fs_entry_t));
             node->entry_lba = sec;
             node->entry_offset = offset;
-            pmm_free(idx, 1);
-            pmm_free(buff, 1);
-            return 0;
+            is_found = 0;
+            goto end;
           }
         }
       }
@@ -146,7 +148,8 @@ int32 fs_resolve(int8 *path, fs_node_t *node) {
     si = ei;
     LOG("s: %u\n", si);
   }
+end:
   pmm_free(idx, 1);
   pmm_free(buff, 1);
-  return -1;
+  return is_found;
 }
