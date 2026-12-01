@@ -1,9 +1,8 @@
+#include <ata.h>
 #include <fs.h>
-#include <pmm.h>
 #include <kprint.h>
 #include <kstring.h>
-#include <ata.h>
-
+#include <pmm.h>
 
 uint32 fs_index_lookup(fs_index_t *index, uint32 sector) {
 
@@ -71,7 +70,6 @@ uint32 fs_map_sector(uint32 index_lba, uint32 sec_id) {
   return lba;
 }
 
-
 int32 fs_resolve(int8 *path, fs_node_t *node) {
 
   if (path[0] != '/') {
@@ -126,7 +124,7 @@ int32 fs_resolve(int8 *path, fs_node_t *node) {
           for (uint32 entry_i = 0; entry_i < 8; entry_i++) {
             if (!buff[entry_i].index_lba)
               break;
-            if (memcmp(buff[entry_i].name, name, ei - si)){
+            if (memcmp(buff[entry_i].name, name, ei - si)) {
               offset += sizeof(fs_entry_t);
               continue;
             }
@@ -152,5 +150,3 @@ int32 fs_resolve(int8 *path, fs_node_t *node) {
   pmm_free(buff, 1);
   return -1;
 }
-
-

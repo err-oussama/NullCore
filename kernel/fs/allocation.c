@@ -1,8 +1,7 @@
-#include <fs.h>
 #include <ata.h>
+#include <fs.h>
 #include <kprint.h>
 #include <pmm.h>
-
 
 void fs_mark_used(uint32 lba) {
   fs_fs()->bitmap[lba / 8] |= (0x1 << (lba % 8));
@@ -56,9 +55,11 @@ void fs_bitmap_load() {
   fs_fs()->bitmap = pmm_alloc(fs_fs()->bitmap_frames);
   if (!fs_fs()->bitmap)
     kprintf("FS bitmap allocation faild\n");
-  ata_read_sectors(fs_fs()->sb.bitmap_start, fs_fs()->sb.bitmap_sectors, fs_fs()->bitmap);
+  ata_read_sectors(fs_fs()->sb.bitmap_start, fs_fs()->sb.bitmap_sectors,
+                   fs_fs()->bitmap);
 }
 
 void fs_bitmap_flush() {
-  ata_write_sectors(fs_fs()->sb.bitmap_start, fs_fs()->sb.bitmap_sectors, fs_fs()->bitmap);
+  ata_write_sectors(fs_fs()->sb.bitmap_start, fs_fs()->sb.bitmap_sectors,
+                    fs_fs()->bitmap);
 }

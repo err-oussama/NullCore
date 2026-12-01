@@ -1,7 +1,7 @@
 #include <ata.h>
 #include <fs.h>
-#include <kstring.h>
 #include <kprint.h>
+#include <kstring.h>
 #include <pmm.h>
 
 static fs_t fs;
@@ -24,8 +24,6 @@ static void fs_superblock_dump(fs_superblock_t *superblock) {
 
   kprintf("------------------------------\n");
 }
-
-
 
 static void fs_format() {
 
@@ -77,13 +75,12 @@ static void fs_format() {
 
 uint32 fs_sector_size() { return fs.disk.sector_size; }
 fs_node_t *fs_root() { return &fs.sb.root; }
-fs_superblock_t *fs_superblock() {return &fs.sb; }
-fs_t *fs_fs() {return &fs; }
+fs_superblock_t *fs_superblock() { return &fs.sb; }
+fs_t *fs_fs() { return &fs; }
 
 uint32 fs_sectors_needed(uint32 size) {
   return size / fs_sector_size() + (size % fs_sector_size() ? 1 : 0);
 }
-
 
 void fs_init_disk() {
   fs.disk.sector_count = ata_sector_count();

@@ -1,9 +1,8 @@
+#include <ata.h>
 #include <fs.h>
-#include <pmm.h>
 #include <kprint.h>
 #include <kstring.h>
-#include <ata.h>
-
+#include <pmm.h>
 
 uint32 fs_read_h(uint32 index_lba, uint32 offset, void *buffer, uint32 len) {
 
@@ -17,7 +16,7 @@ uint32 fs_read_h(uint32 index_lba, uint32 offset, void *buffer, uint32 len) {
     if (!lba)
       return count;
     ata_read_sector(lba, buffer);
-    count +=  fs_sector_size();
+    count += fs_sector_size();
     buffer += fs_sector_size();
     sector_index++;
   }
