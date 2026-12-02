@@ -1,3 +1,4 @@
+#include "types.h"
 #include <ata.h>
 #include <fs.h>
 #include <kprint.h>
@@ -25,6 +26,27 @@ static void fs_superblock_dump(fs_superblock_t *superblock) {
   kprintf("------------------------------\n");
 }
 
+char *fs_entry_type_name(uint32 type) {
+  switch (type) {
+  case FS_ENTRY_TYPE_DIR:
+    return "dir";
+  case FS_ENTRY_TYPE_FILE:
+    return "file";
+  default:
+    return "?";
+  }
+}
+
+void fs_node_dump(fs_node_t *n) {
+
+  kprintf("---------- node ----------\n");
+  kprintf("name: %q type: %s\n", n->entry.name,
+          fs_entry_type_name(n->entry.type));
+  kprintf("size: %u bytes, index_lba: %u\n", n->entry.size, n->entry.index_lba);
+  kprintf("entry at: lba %u + %u  (disk byte 0x%x)\n", n->entry_lba,
+          n->entry_offset, n->entry_lba * fs_sector_size() + n->entry_offset);
+  kprintf("--------------------------\n");
+}
 static void fs_format() {
 
   // how many sector the superblock and rood dir will take;
@@ -140,11 +162,6 @@ void fs_new_entry(int8 *path, int8 *name, uint8 type) {
 
   if (fs_find_entry(path, &node))
     return;
-
-  LOG("node name: %s\n", node.entry.name);
-  LOG("node.entr_lba: %u\n", node.entry_lba);
-  LOG("node.entry_offset: %u\n", node.entry_offset);
-  LOG("address: %x\n", node.entry_lba * fs.disk.sector_size);
   fs_entry_t entry;
 
   fs_init_entry(&entry, name, type);
@@ -161,9 +178,11 @@ void fs_ls(int8 *path) {
     return;
   }
 
+  fs_node_dump(&node);
   fs_entry_t *buffer = pmm_alloc(1);
   uint32 buff_len = PMM_FRAME_SIZE;
 
+  kprintf("-> %s: ", path);
   uint32 entry_count = buff_len / sizeof(fs_entry_t);
   uint32 offset = 0;
   while (offset < node.entry.size) {
@@ -173,6 +192,7 @@ void fs_ls(int8 *path) {
       offset += sizeof(fs_entry_t);
     }
   }
+  kprintf("\n");
   pmm_free(buffer, 1);
   return;
 }
