@@ -74,7 +74,6 @@ uint32 fs_get_lba(fs_index_t *index, uint32 sector);
 uint32 fs_sector_size();
 fs_node_t *fs_root();
 fs_superblock_t *fs_superblock();
-
 fs_t *fs_fs();
 
 uint32 fs_read(int8 *path, uint32 offset, void *buffer, uint32 len);
@@ -92,7 +91,7 @@ void fs_bitmap_flush();
 
 uint32 fs_sectors_needed(uint32 size);
 
-int32 fs_resolve(int8 *path, fs_node_t *node);
+int32 fs_find_entry(int8 *path, fs_node_t *node);
 
 uint32 fs_map_sector(uint32 index_lba, uint32 sec_id);
 #endif

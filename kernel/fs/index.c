@@ -71,7 +71,7 @@ uint32 fs_map_sector(uint32 index_lba, uint32 sec_id) {
   return lba;
 }
 
-int32 fs_resolve(int8 *path, fs_node_t *node) {
+int32 fs_find_entry(int8 *path, fs_node_t *node) {
 
   int32 is_found = -1;
 

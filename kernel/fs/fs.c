@@ -138,7 +138,7 @@ void fs_new_entry(int8 *path, int8 *name, uint8 type) {
     return;
   fs_node_t node;
 
-  if (fs_resolve(path, &node))
+  if (fs_find_entry(path, &node))
     return;
 
   LOG("node name: %s\n", node.entry.name);
@@ -156,7 +156,7 @@ void fs_new_entry(int8 *path, int8 *name, uint8 type) {
 void fs_ls(int8 *path) {
   fs_node_t node;
 
-  if (fs_resolve(path, &node)) {
+  if (fs_find_entry(path, &node)) {
     kprintf("no path: %q\n", path);
     return;
   }

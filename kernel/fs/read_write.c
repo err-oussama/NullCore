@@ -25,7 +25,7 @@ uint32 fs_read_h(uint32 index_lba, uint32 offset, void *buffer, uint32 len) {
 
 uint32 fs_read(int8 *path, uint32 offset, void *buffer, uint32 len) {
   fs_node_t node;
-  if (fs_resolve(path, &node))
+  if (fs_find_entry(path, &node))
     return 0;
   if (offset > node.entry.size && !(len % fs_sector_size()))
     return 0;
