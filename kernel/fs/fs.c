@@ -170,6 +170,42 @@ void fs_new_entry(int8 *path, int8 *name, uint8 type) {
   fs_write(&node, node.entry.size, &entry, sizeof(fs_entry_t));
 }
 
+void fs_delete_entry(int8 *path) {
+  fs_node_t node;
+  if (fs_find_entry(path, &node)) {
+    kprintf("no path: %q\n", path);
+    return;
+  }
+  fs_node_dump(&node);
+
+  uint32 index_lba = node.entry.index_lba;
+
+  fs_index_t *index = pmm_alloc(1);
+  if (!index)
+    return;
+  ata_read_sector(node.entry.index_lba, index);
+  do {
+    for (uint32 extent_i = 0; extent_i < FS_EXTENTS_MAX; extent_i++) {
+      fs_extent_t *extent = &index->extents[extent_i];
+      uint32 start = extent->start;
+      uint32 end = extent->start + extent->count;
+      for (uint32 sec = start; sec < end; sec++) {
+        fs_mark_free(sec);
+        kprintf("free %u\n", sec);
+      }
+    }
+    index_lba = index->next;
+  } while (index_lba);
+
+  char *buff = (char *)index;
+  ata_read_sector(node.entry_lba, index);
+  bezero(buff + node.entry_offset, sizeof(fs_entry_t));
+  ata_write_sector(node.entry_lba, index);
+
+  fs_bitmap_flush();
+  pmm_free(index, 1);
+}
+
 void fs_ls(int8 *path) {
   fs_node_t node;
 
