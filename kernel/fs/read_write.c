@@ -25,7 +25,7 @@ uint32 fs_read_h(uint32 index_lba, uint32 offset, void *buffer, uint32 len) {
 
 uint32 fs_read(int8 *path, uint32 offset, void *buffer, uint32 len) {
   fs_node_t node;
-  if (fs_find_entry(path, &node))
+  if (fs_entry_find(path, &node))
     return 0;
   if (offset > node.entry.size && !(len % fs_sector_size()))
     return 0;
@@ -38,10 +38,10 @@ void fs_write(fs_node_t *node, uint32 offset, void *data, uint32 len) {
   uint32 lba = fs_map_sector(node->entry.index_lba, sector_index);
   if (!lba)
     return;
-  fs_update_sector(node, lba, sector_offset, data, len);
+  fs_sector_update(node, lba, sector_offset, data, len);
 }
 
-uint32 fs_update_sector(fs_node_t *node, uint32 sector, uint16 offset,
+uint32 fs_sector_update(fs_node_t *node, uint32 sector, uint16 offset,
                         void *data, uint16 len) {
 
   void *buff = pmm_alloc(1);

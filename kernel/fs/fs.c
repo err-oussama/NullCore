@@ -104,7 +104,7 @@ uint32 fs_sectors_needed(uint32 size) {
   return size / fs_sector_size() + (size % fs_sector_size() ? 1 : 0);
 }
 
-void fs_init_disk() {
+void fs_disk_init() {
   fs.disk.sector_count = ata_sector_count();
   fs.disk.sector_size = ATA_SECTOR_SIZE;
   uint8 *sector = pmm_alloc(1);
@@ -154,13 +154,13 @@ void fs_init_entry(fs_entry_t *entry, char *name, uint8 type) {
   pmm_free(buff, 1);
 }
 
-void fs_new_entry(int8 *path, int8 *name, uint8 type) {
+void fs_entry_new(int8 *path, int8 *name, uint8 type) {
 
   if (!fs.sb.root.entry.index_lba)
     return;
   fs_node_t node;
 
-  if (fs_find_entry(path, &node))
+  if (fs_entry_find(path, &node))
     return;
   fs_entry_t entry;
 
@@ -201,7 +201,7 @@ void fs_delete_node(fs_node_t *node) {
 
 void fs_delete_entry(int8 *path) {
   fs_node_t node;
-  if (fs_find_entry(path, &node)) {
+  if (fs_entry_find(path, &node)) {
     kprintf("no path: %q\n", path);
     return;
   }
@@ -219,7 +219,7 @@ void fs_delete_entry(int8 *path) {
 void fs_ls(int8 *path) {
   fs_node_t node;
 
-  if (fs_find_entry(path, &node)) {
+  if (fs_entry_find(path, &node)) {
     kprintf("no path: %q\n", path);
     return;
   }

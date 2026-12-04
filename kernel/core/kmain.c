@@ -20,7 +20,7 @@ void fill_disk() {
       uint32 half = sizeof(name) / 2;
       memset(name, b + 'A', half);
       memset(name + half, b + 'a', half);
-      fs_new_entry("/", name, FS_ENTRY_TYPE_FILE);
+      fs_entry_new("/", name, FS_ENTRY_TYPE_FILE);
     }
   }
 }
@@ -30,54 +30,54 @@ void one() {
   int8 name[54];
   memset(name, '/', 25);
   memset(name + 25, 'Z', 28);
-  fs_new_entry("/", name, FS_ENTRY_TYPE_FILE);
+  fs_entry_new("/", name, FS_ENTRY_TYPE_FILE);
 }
 
 void kmain(multiboot_info *boot_info) {
   init_kernel(boot_info);
   banner();
-  fs_init_disk();
+  fs_disk_init();
 
-  /* fs_new_entry("/", "var", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "sys", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "dev", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "etc", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "srv", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "mnt", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "opt", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "usr", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "root", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "run", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "snap", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "proc", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "boot", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "home", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "media", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/", "lost+found", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "var", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "sys", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "dev", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "etc", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "srv", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "mnt", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "opt", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "usr", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "root", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "run", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "snap", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "proc", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "boot", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "home", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "media", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "lost+found", FS_ENTRY_TYPE_DIR); */
   /**/
-  /* fs_new_entry("/home", "err-oussama", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/home", "err-oussama", FS_ENTRY_TYPE_DIR); */
   /**/
-  /* fs_new_entry("/home/err-oussama", "Work", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/home/err-oussama", "Desktop", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/home/err-oussama", "Pictures", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/home/err-oussama", "Documents", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/home/err-oussama", "Downloads", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/home/err-oussama", "Work", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/home/err-oussama", "Desktop", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/home/err-oussama", "Pictures", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/home/err-oussama", "Documents", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/home/err-oussama", "Downloads", FS_ENTRY_TYPE_DIR); */
   /**/
-  /* fs_new_entry("/usr", "lib", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/usr", "lib32", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/usr", "lib64", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/usr", "bin", FS_ENTRY_TYPE_DIR); */
-  /* fs_new_entry("/usr", "libx32", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/usr", "lib", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/usr", "lib32", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/usr", "lib64", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/usr", "bin", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/usr", "libx32", FS_ENTRY_TYPE_DIR); */
   /**/
-  /* fs_new_entry("/usr/bin", "gcc", FS_ENTRY_TYPE_FILE); */
-  /* fs_new_entry("/usr/bin", "gdb", FS_ENTRY_TYPE_FILE); */
-  /* fs_new_entry("/usr/bin", "clang", FS_ENTRY_TYPE_FILE); */
-  /* fs_new_entry("/usr/bin", "python", FS_ENTRY_TYPE_FILE); */
+  /* fs_entry_new("/usr/bin", "gcc", FS_ENTRY_TYPE_FILE); */
+  /* fs_entry_new("/usr/bin", "gdb", FS_ENTRY_TYPE_FILE); */
+  /* fs_entry_new("/usr/bin", "clang", FS_ENTRY_TYPE_FILE); */
+  /* fs_entry_new("/usr/bin", "python", FS_ENTRY_TYPE_FILE); */
   /**/
-  /* fs_ls("/usr/bin"); */
-  /* fs_ls("/usr"); */
+  fs_ls("/usr/bin");
+  fs_ls("/usr");
   /* fs_ls("/home"); */
   /* fs_ls("/home/err-oussama"); */
 
-  /* fs_delete_entry("/usr/bin"); */
+  /* fs_entry_delete("/usr/bin"); */
 }

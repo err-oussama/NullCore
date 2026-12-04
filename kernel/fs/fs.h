@@ -67,11 +67,11 @@ _Static_assert(sizeof(fs_node_t) == 72, "fs_entry_t must be 72 byte");
 _Static_assert(sizeof(fs_entry_t) == 64, "fs_entry_t must be 64 byte");
 _Static_assert(sizeof(fs_extent_t) == 8, "fs_extent_t must be 8 byte");
 
-void fs_init_disk();
+void fs_disk_init();
 
-void fs_new_entry(int8 *path, int8 *name, uint8 type);
-int32 fs_find_entry(int8 *path, fs_node_t *node);
-void fs_delete_entry(int8 *path);
+void fs_entry_new(int8 *path, int8 *name, uint8 type);
+int32 fs_entry_find(int8 *path, fs_node_t *node);
+void fs_entry_delete(int8 *path);
 
 void fs_ls(int8 *path);
 
@@ -85,7 +85,7 @@ uint32 fs_read(int8 *path, uint32 offset, void *buffer, uint32 len);
 uint32 fs_read_h(uint32 index_lba, uint32 offset, void *buffer, uint32 len);
 void fs_write(fs_node_t *node, uint32 offset, void *data, uint32 len);
 
-uint32 fs_update_sector(fs_node_t *node, uint32 sector, uint16 offset,
+uint32 fs_sector_update(fs_node_t *node, uint32 sector, uint16 offset,
                         void *data, uint16 len);
 
 void fs_alloc_extent(fs_extent_t *extent);
