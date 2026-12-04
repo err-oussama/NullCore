@@ -38,7 +38,7 @@ typedef struct __attribute__((packed)) {
   int8 name[FS_NAME_MAX + 1];
 } fs_entry_t;
 
-typedef struct {
+typedef struct __attribute__((packed)) {
   fs_entry_t entry;
   uint32 entry_lba;
   uint32 entry_offset;
@@ -63,6 +63,7 @@ typedef struct {
   uint32 bitmap_frames;
 } fs_t;
 
+_Static_assert(sizeof(fs_node_t) == 72, "fs_entry_t must be 72 byte");
 _Static_assert(sizeof(fs_entry_t) == 64, "fs_entry_t must be 64 byte");
 _Static_assert(sizeof(fs_extent_t) == 8, "fs_extent_t must be 8 byte");
 
