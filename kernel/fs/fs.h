@@ -7,6 +7,7 @@
 #define FS_VERSION 0
 
 #define FS_EXTENTS_MAX 63
+#define FS_ENTRY_MAX 8 // 512 / 64; 512 sector size; 64 entry size
 #define FS_NAME_MAX 54
 
 #define FS_ENTRY_TYPE_FILE 0x1

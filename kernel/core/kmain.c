@@ -74,10 +74,9 @@ void kmain(multiboot_info *boot_info) {
   /* fs_entry_new("/usr/bin", "clang", FS_ENTRY_TYPE_FILE); */
   /* fs_entry_new("/usr/bin", "python", FS_ENTRY_TYPE_FILE); */
   /**/
-  fs_ls("/usr/bin");
-  fs_ls("/usr");
+  /* fs_ls("/usr/bin"); */
+  /* fs_ls("/usr"); */
   /* fs_ls("/home"); */
   /* fs_ls("/home/err-oussama"); */
-
-  /* fs_entry_delete("/usr/bin"); */
+  fs_entry_delete("/usr/bin");
 }
