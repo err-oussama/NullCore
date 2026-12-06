@@ -84,14 +84,7 @@ static void fs_format() {
 
   ata_write_sectors(0, superblock->data_start, buff);
   pmm_free(buff, frame_count);
-
-  // TODO: remove this later
-  uint8 *sector = pmm_alloc(1);
-  if (!sector)
-    return;
-
-  ata_read_sector(0, sector);
-  memcpy(sector, &fs.sb, sizeof(fs.sb));
+  memcpy(superblock, &fs.sb, sizeof(fs_superblock_t));
   fs_bitmap_load();
 }
 
@@ -112,7 +105,7 @@ void fs_disk_init() {
     return;
 
   ata_read_sector(0, sector);
-  memcpy(sector, &fs.sb, sizeof(fs.sb));
+  memcpy(sector, &fs.sb, sizeof(fs_superblock_t));
   if (fs.sb.sector_count != fs.disk.sector_count ||
       fs.sb.sector_size != fs.disk.sector_size) {
     fs_format();
@@ -244,7 +237,7 @@ end:
   pmm_free(index, 1);
 }
 
-int fs_print_node(fs_node_t *n, void *args) {
+int fs_print_node(fs_node_t *n, void *ctx) {
   kprintf("%s ", n->entry.name);
   return 0;
 }
@@ -257,6 +250,7 @@ void fs_ls(int8 *path) {
   }
   kprintf("%s: ", path);
   fs_dir_iterate(&node, fs_print_node, NULL);
+  kprintf("\n");
 }
 
 void fs_entry_delete(int8 *path) {
