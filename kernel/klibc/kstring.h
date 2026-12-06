@@ -3,11 +3,12 @@
 #include <types.h>
 
 void memset(void *addr, uint32 c, uint32 size);
-void memcpy(void *src, void *dest, uint32 size);
 void bezero(void *addr, uint32 size);
-uint32 memcmp(void *addr1, void *addr2, uint32 size);
-uint32 strlen(char *str);
 
-int8 *strchr(int8 *s, uint8 c);
+void memcpy(const void *src, void *dest, uint32 size);
+uint32 memcmp(const void *addr1, const void *addr2, uint32 size);
+
+uint32 strlen(const char *str);
+char *strchr(const char *s, uint8 c);
 
 #endif

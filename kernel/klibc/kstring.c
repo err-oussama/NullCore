@@ -10,8 +10,8 @@ void memset(void *addr, uint32 c, uint32 size) {
 
 void bezero(void *addr, uint32 size) { memset(addr, 0, size); }
 
-void memcpy(void *src, void *dest, uint32 size) {
-  uint8 *s = src;
+void memcpy(const void *src, void *dest, uint32 size) {
+  const uint8 *s = src;
   uint8 *d = dest;
 
   uint32 i;
@@ -31,16 +31,16 @@ void memcpy(void *src, void *dest, uint32 size) {
   }
 }
 
-uint32 strlen(char *str) {
+uint32 strlen(const char *str) {
   uint32 len = 0;
   while (str[len])
     len++;
   return len;
 }
 
-uint32 memcmp(void *addr1, void *addr2, uint32 size) {
-  uint8 *b1 = addr1;
-  uint8 *b2 = addr2;
+uint32 memcmp(const void *addr1, const void *addr2, uint32 size) {
+  const uint8 *b1 = addr1;
+  const uint8 *b2 = addr2;
   uint32 i = 0;
   while (i < size) {
     if (b1[i] != b2[i])
@@ -50,9 +50,9 @@ uint32 memcmp(void *addr1, void *addr2, uint32 size) {
   return 0;
 }
 
-int8 *strchr(int8 *s, uint8 c) {
+char *strchr(const char *s, uint8 c) {
   for (uint32 i = 0; s[i]; i++)
     if (s[i] == c)
-      return s + i;
+      return (char *)s + i;
   return NULL;
 }
