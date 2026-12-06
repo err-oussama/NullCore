@@ -64,6 +64,11 @@ typedef struct {
   uint32 bitmap_frames;
 } fs_t;
 
+typedef struct {
+  uint32 sector;
+  uint32 offset;
+} fs_loc_t;
+
 typedef int (*fs_node_callback_t)(fs_node_t *node, void *ctx);
 
 _Static_assert(sizeof(fs_node_t) == 72, "fs_entry_t must be 72 byte");
@@ -84,12 +89,10 @@ fs_node_t *fs_root();
 fs_superblock_t *fs_superblock();
 fs_t *fs_fs();
 
-uint32 fs_read(int8 *path, uint32 offset, void *buffer, uint32 len);
-uint32 fs_read_h(uint32 index_lba, uint32 offset, void *buffer, uint32 len);
-void fs_write(fs_node_t *node, uint32 offset, void *data, uint32 len);
-
-uint32 fs_sector_update(fs_node_t *node, uint32 sector, uint16 offset,
-                        void *data, uint16 len);
+uint32 fs_read(int8 *path, uint32 offset, wbuf_t buffer);
+uint32 fs_read_h(uint32 index_lba, uint32 offset, wbuf_t buffer);
+void fs_write(fs_node_t *node, uint32 offset, rbuf_t data);
+uint32 fs_sector_update(fs_node_t *node, fs_loc_t loc, rbuf_t data);
 
 void fs_dir_iterate(fs_node_t *node, fs_node_callback_t callback, void *ctx);
 

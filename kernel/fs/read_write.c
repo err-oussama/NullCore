@@ -1,61 +1,61 @@
+#include "types.h"
 #include <ata.h>
 #include <fs.h>
 #include <kprint.h>
 #include <kstring.h>
 #include <pmm.h>
 
-uint32 fs_read_h(uint32 index_lba, uint32 offset, void *buffer, uint32 len) {
+uint32 fs_read_h(uint32 index_lba, uint32 offset, wbuf_t buffer) {
 
-  bezero(buffer, len);
+  bezero(buffer.ptr, buffer.len);
 
   uint32 sector_index = offset / fs_sector_size();
   uint32 count = 0;
 
-  while (count < len) {
+  while (count < buffer.len) {
     uint32 lba = fs_map_sector(index_lba, sector_index);
     if (!lba)
       return count;
-    ata_read_sector(lba, buffer);
+    ata_read_sector(lba, buffer.ptr);
     count += fs_sector_size();
-    buffer += fs_sector_size();
+    buffer.ptr += fs_sector_size();
     sector_index++;
   }
   return count;
 }
 
-uint32 fs_read(int8 *path, uint32 offset, void *buffer, uint32 len) {
+uint32 fs_read(int8 *path, uint32 offset, wbuf_t buffer) {
   fs_node_t node;
   if (fs_entry_find(path, &node))
     return 0;
-  if (offset > node.entry.size && !(len % fs_sector_size()))
+  if (offset > node.entry.size && !(buffer.len % fs_sector_size()))
     return 0;
-  return fs_read_h(node.entry.index_lba, offset, buffer, len);
+  return fs_read_h(node.entry.index_lba, offset, buffer);
 }
 
-void fs_write(fs_node_t *node, uint32 offset, void *data, uint32 len) {
+void fs_write(fs_node_t *node, uint32 offset, rbuf_t data) {
   uint32 sector_index = offset / fs_sector_size();
   uint32 sector_offset = offset % fs_sector_size();
   uint32 lba = fs_map_sector(node->entry.index_lba, sector_index);
   if (!lba)
     return;
-  fs_sector_update(node, lba, sector_offset, data, len);
+  fs_sector_update(node, (fs_loc_t){lba, sector_offset}, data);
 }
 
-uint32 fs_sector_update(fs_node_t *node, uint32 sector, uint16 offset,
-                        void *data, uint16 len) {
+uint32 fs_sector_update(fs_node_t *node, fs_loc_t loc, rbuf_t data) {
 
   void *buff = pmm_alloc(1);
   if (!buff)
     return 1;
 
-  ata_read_sector(sector, buff);
-  memcpy(data, buff + offset, len);
-  ata_write_sector(sector, buff);
+  ata_read_sector(loc.sector, buff);
+  memcpy(data.ptr, buff + loc.offset, data.len);
+  ata_write_sector(loc.sector, buff);
 
   bezero(buff, PMM_FRAME_SIZE);
   ata_read_sector(node->entry_lba, buff);
   fs_node_t *disk_node = buff + node->entry_offset;
-  disk_node->entry.size += len;
+  disk_node->entry.size += data.len;
 
   ata_write_sector(node->entry_lba, buff);
 
@@ -65,6 +65,6 @@ uint32 fs_sector_update(fs_node_t *node, uint32 sector, uint16 offset,
   memcpy(disk_node, node, sizeof(fs_node_t));
   pmm_free(buff, 1);
 
-  LOG("address: %x\n", (sector * fs_sector_size()) + offset);
+  LOG("address: %x\n", (loc.sector * fs_sector_size()) + loc.offset);
   return 0;
 }

@@ -167,7 +167,7 @@ void fs_entry_new(int8 *path, int8 *name, uint8 type) {
   fs_init_entry(&entry, name, type);
   if (!entry.index_lba)
     return;
-  fs_write(&node, node.entry.size, &entry, sizeof(fs_entry_t));
+  fs_write(&node, node.entry.size, (rbuf_t){&entry, sizeof(fs_entry_t)});
 }
 
 void fs_delete_node(fs_node_t *node) {
