@@ -199,8 +199,10 @@ void fs_delete_node(fs_node_t *node) {
   fs_bitmap_flush();
 }
 
-void fs_dir_iterate(fs_node_t *node, int(f)(fs_node_t *)) {
-  uint32 index_lba = node->entry.index_lba;
+void fs_dir_iterate(fs_node_t *node, fs_node_callback_t callback, void *ctx) {
+  if (!callback)
+    return;
+
   fs_index_t *index = pmm_alloc(1);
   if (!index)
     return;
@@ -209,9 +211,11 @@ void fs_dir_iterate(fs_node_t *node, int(f)(fs_node_t *)) {
   if (!entries)
     return;
   bezero(entries, PMM_FRAME_SIZE);
-  fs_node_t n;
 
+  fs_node_t n;
   uint32 offset = 0;
+  uint32 index_lba = node->entry.index_lba;
+
   do {
     ata_read_sector(index_lba, index);
     for (uint32 extent_i = 0; extent_i < FS_EXTENTS_MAX; extent_i++) {
@@ -226,7 +230,7 @@ void fs_dir_iterate(fs_node_t *node, int(f)(fs_node_t *)) {
             memcpy(&entries[entry_i], &n.entry, sizeof(fs_entry_t));
             n.entry_lba = sec;
             n.entry_offset = offset % fs_sector_size();
-            if (f(&n))
+            if (callback(&n, ctx))
               goto end;
           }
           offset += sizeof(fs_entry_t);
@@ -237,11 +241,10 @@ void fs_dir_iterate(fs_node_t *node, int(f)(fs_node_t *)) {
   } while (index_lba);
 
 end:
-
   pmm_free(index, 1);
 }
 
-int fs_print_node(fs_node_t *n) {
+int fs_print_node(fs_node_t *n, void *args) {
   kprintf("%s ", n->entry.name);
   return 0;
 }
@@ -253,7 +256,7 @@ void fs_ls(int8 *path) {
     return;
   }
   kprintf("%s: ", path);
-  fs_dir_iterate(&node, fs_print_node);
+  fs_dir_iterate(&node, fs_print_node, NULL);
 }
 
 void fs_entry_delete(int8 *path) {
