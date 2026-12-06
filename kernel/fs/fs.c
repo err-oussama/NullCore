@@ -170,33 +170,6 @@ void fs_entry_new(int8 *path, int8 *name, uint8 type) {
   fs_write(&node, node.entry.size, &entry, sizeof(fs_entry_t));
 }
 
-void fs_ls(int8 *path) {
-  fs_node_t node;
-
-  if (fs_entry_find(path, &node)) {
-    kprintf("no path: %q\n", path);
-    return;
-  }
-
-  fs_node_dump(&node);
-  fs_entry_t *buffer = pmm_alloc(1);
-  uint32 buff_len = PMM_FRAME_SIZE;
-
-  kprintf("-> %s: ", path);
-  uint32 entry_count = buff_len / sizeof(fs_entry_t);
-  uint32 offset = 0;
-  while (offset < node.entry.size) {
-    fs_read_h(node.entry.index_lba, offset, buffer, PMM_FRAME_SIZE);
-    for (uint32 i = 0; i < entry_count && offset < node.entry.size; i++) {
-      kprintf("%q ", buffer[i].name);
-      offset += sizeof(fs_entry_t);
-    }
-  }
-  kprintf("\n");
-  pmm_free(buffer, 1);
-  return;
-}
-
 void fs_delete_node(fs_node_t *node) {
 
   uint32 index_lba = node->entry.index_lba;
@@ -268,10 +241,19 @@ end:
   pmm_free(index, 1);
 }
 
-int p(fs_node_t *node) {
-  if (node->entry.name[0] == 'g')
-    return 1;
+int fs_print_node(fs_node_t *n) {
+  kprintf("%s ", n->entry.name);
   return 0;
+}
+
+void fs_ls(int8 *path) {
+  fs_node_t node;
+  if (fs_entry_find(path, &node)) {
+    kprintf("no path: %q\n", path);
+    return;
+  }
+  kprintf("%s: ", path);
+  fs_dir_iterate(&node, fs_print_node);
 }
 
 void fs_entry_delete(int8 *path) {
@@ -280,5 +262,4 @@ void fs_entry_delete(int8 *path) {
     kprintf("no path: %q\n", path);
     return;
   }
-  fs_dir_iterate(&node, p);
 }

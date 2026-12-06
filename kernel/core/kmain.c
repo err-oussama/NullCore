@@ -76,7 +76,7 @@ void kmain(multiboot_info *boot_info) {
   /**/
   /* fs_ls("/usr/bin"); */
   /* fs_ls("/usr"); */
-  /* fs_ls("/home"); */
+  fs_ls("/");
   /* fs_ls("/home/err-oussama"); */
-  fs_entry_delete("/usr/bin");
+  /* fs_entry_delete("/usr/bin"); */
 }
