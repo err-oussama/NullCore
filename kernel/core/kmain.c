@@ -38,40 +38,40 @@ void kmain(multiboot_info *boot_info) {
   banner();
   fs_disk_init();
 
-  fs_entry_new("/", "var", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "sys", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "dev", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "etc", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "srv", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "mnt", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "opt", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "usr", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "root", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "run", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "snap", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "proc", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "boot", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "home", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/", "lost+found", FS_ENTRY_TYPE_DIR);
-
-  fs_entry_new("/home", "err-oussama", FS_ENTRY_TYPE_DIR);
-
-  fs_entry_new("/home/err-oussama", "Work", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/home/err-oussama", "Desktop", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/home/err-oussama", "Pictures", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/home/err-oussama", "Documents", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/home/err-oussama", "Downloads", FS_ENTRY_TYPE_DIR);
-
-  fs_entry_new("/usr", "lib", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/usr", "lib32", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/usr", "lib64", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/usr", "bin", FS_ENTRY_TYPE_DIR);
-  fs_entry_new("/usr", "libx32", FS_ENTRY_TYPE_DIR);
-
-  fs_entry_new("/usr/bin", "gcc", FS_ENTRY_TYPE_FILE);
-  fs_entry_new("/usr/bin", "gdb", FS_ENTRY_TYPE_FILE);
-  fs_entry_new("/usr/bin", "clang", FS_ENTRY_TYPE_FILE);
-  fs_entry_new("/usr/bin", "python", FS_ENTRY_TYPE_FILE);
+  /* fs_entry_new("/", "var", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "sys", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "dev", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "etc", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "srv", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "mnt", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "opt", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "usr", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "root", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "run", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "snap", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "proc", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "boot", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "home", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/", "lost+found", FS_ENTRY_TYPE_DIR); */
+  /**/
+  /* fs_entry_new("/home", "err-oussama", FS_ENTRY_TYPE_DIR); */
+  /**/
+  /* fs_entry_new("/home/err-oussama", "Work", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/home/err-oussama", "Desktop", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/home/err-oussama", "Pictures", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/home/err-oussama", "Documents", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/home/err-oussama", "Downloads", FS_ENTRY_TYPE_DIR); */
+  /**/
+  /* fs_entry_new("/usr", "lib", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/usr", "lib32", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/usr", "lib64", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/usr", "bin", FS_ENTRY_TYPE_DIR); */
+  /* fs_entry_new("/usr", "libx32", FS_ENTRY_TYPE_DIR); */
+  /**/
+  /* fs_entry_new("/usr/bin", "gcc", FS_ENTRY_TYPE_FILE); */
+  /* fs_entry_new("/usr/bin", "gdb", FS_ENTRY_TYPE_FILE); */
+  /* fs_entry_new("/usr/bin", "clang", FS_ENTRY_TYPE_FILE); */
+  /* fs_entry_new("/usr/bin", "python", FS_ENTRY_TYPE_FILE); */
 
   fs_ls("/");
   fs_ls("/usr");
