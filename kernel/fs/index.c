@@ -71,85 +71,47 @@ uint32 fs_map_sector(uint32 index_lba, uint32 sec_id) {
   return lba;
 }
 
+typedef struct {
+  wbuf_t *name;
+  fs_node_t *n;
+} fs_lookup_t;
+
+int fs_check(fs_node_t *node, void *ctx) {
+
+  fs_lookup_t *lookup = ctx;
+  if (memcmp(node->entry.name, lookup->name->ptr, lookup->name->len))
+    return 0;
+  memcpy(node, lookup->n, sizeof(fs_node_t));
+  return 1;
+}
+
 int32 fs_entry_find(int8 *path, fs_node_t *node) {
-
   int32 is_found = -1;
-
   if (path[0] != '/') {
     LOG("path should start with '/'\n");
     return -1;
   }
-
-  if (!memcmp(path, fs_root()->entry.name, 2)) {
-    memcpy(fs_root(), node, sizeof(fs_node_t));
-    LOG("resolve: root node\n");
-    return 0;
-  }
-
-  int8 name[FS_NAME_MAX];
-
+  uint32 path_len = strlen(path);
+  int8 ptr[FS_NAME_MAX];
+  wbuf_t name = {ptr, FS_NAME_MAX};
   uint32 si = 1;
   uint32 ei = 1;
 
-  fs_index_t *idx = pmm_alloc(1);
-  if (!idx) {
-    kprintf("pmm_alloc failed\n");
-    return -1;
-  }
-
-  fs_entry_t *buff = pmm_alloc(1);
-  if (!buff) {
-    pmm_free(idx, 1);
-    kprintf("pmm_alloc failed\n");
-    return -1;
-  }
-
-  fs_entry_t entry;
-  memcpy(fs_root(), &entry, sizeof(fs_entry_t));
-
-  while (ei < strlen(path)) {
+  fs_lookup_t lookup;
+  lookup.name = &name;
+  lookup.n = node;
+  memcpy(fs_root(), node, sizeof(fs_node_t));
+  while (ei < path_len) {
     while (path[ei] && path[ei] != '/')
       ei++;
-    bezero(idx, PMM_FRAME_SIZE);
-    bezero(name, FS_NAME_MAX);
-    memcpy(path + si, name, ei - si);
-    do {
-      ata_read_sector(entry.index_lba, idx);
-      for (uint32 extent_i = 0; extent_i < FS_EXTENTS_MAX; extent_i++) {
-        fs_extent_t *extent = &idx->extents[extent_i];
-        if (!extent->start)
-          break;
-        uint32 start = extent->start;
-        uint32 end = extent->start + extent->count;
-        for (uint32 sec = start; sec < end; sec++) {
-          ata_read_sector(sec, buff);
-          uint32 offset = 0;
-          for (uint32 entry_i = 0; entry_i < 8; entry_i++) {
-            if (!buff[entry_i].index_lba)
-              break;
-            if (memcmp(buff[entry_i].name, name, ei - si)) {
-              offset += sizeof(fs_entry_t);
-              continue;
-            }
-            memcpy(&buff[entry_i], &entry, sizeof(fs_entry_t));
-            if (ei < strlen(path))
-              continue;
-            memcpy(&buff[entry_i], &node->entry, sizeof(fs_entry_t));
-            node->entry_lba = sec;
-            node->entry_offset = offset;
-            is_found = 0;
-            goto end;
-          }
-        }
-      }
-    } while (idx->next);
-
+    bezero(name.ptr, name.len);
+    name.len = ei - si;
+    memcpy(path + si, name.ptr, name.len);
+    fs_dir_iterate(node, fs_check, &lookup);
     ei++;
     si = ei;
-    LOG("s: %u\n", si);
   }
-end:
-  pmm_free(idx, 1);
-  pmm_free(buff, 1);
-  return is_found;
+  uint32 last_entry_name_len = strlen(node->entry.name);
+  char *last_entry_name = &path[path_len - last_entry_name_len];
+  return memcmp(last_entry_name, node->entry.name, last_entry_name_len);
 }

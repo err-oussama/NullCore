@@ -74,6 +74,7 @@ static void fs_format() {
   superblock->root.entry.size = 0;
   superblock->root.entry.name[0] = '/';
   superblock->root.entry.name[1] = 0;
+  superblock->root.entry.type = FS_ENTRY_TYPE_DIR;
   superblock->root.entry_lba = 0;
   superblock->root.entry_offset = (void *)&fs.sb.root - (void *)&fs.sb;
   superblock->data_start = superblock->root.entry.index_lba + 1;
