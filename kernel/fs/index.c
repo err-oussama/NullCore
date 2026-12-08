@@ -5,7 +5,12 @@
 #include <kstring.h>
 #include <pmm.h>
 
-uint32 fs_index_lookup(fs_index_t *index, uint32 sector) {
+typedef struct {
+  wbuf_t *name;
+  fs_node_t *n;
+} fs_find_ctx_t;
+
+uint32 fs_index_ctx(fs_index_t *index, uint32 sector) {
 
   while (1) {
     for (uint32 i = 0; index->extents[i].start; i++) {
@@ -62,7 +67,7 @@ uint32 fs_map_sector(uint32 index_lba, uint32 sec_id) {
     return 0;
 
   ata_read_sector(index_lba, index);
-  uint32 lba = fs_index_lookup(index, sec_id);
+  uint32 lba = fs_index_ctx(index, sec_id);
   if (!lba) {
     ata_read_sector(index_lba, index);
     lba = fs_index_grow(index, index_lba);
@@ -71,46 +76,36 @@ uint32 fs_map_sector(uint32 index_lba, uint32 sec_id) {
   return lba;
 }
 
-typedef struct {
-  wbuf_t *name;
-  fs_node_t *n;
-} fs_lookup_t;
+static int fs_find_cb(fs_node_t *node, void *ctx) {
 
-int fs_check(fs_node_t *node, void *ctx) {
-
-  fs_lookup_t *lookup = ctx;
-  if (memcmp(node->entry.name, lookup->name->ptr, lookup->name->len))
+  fs_find_ctx_t *cntx = ctx;
+  if (memcmp(node->entry.name, cntx->name->ptr, cntx->name->len))
     return 0;
-  memcpy(node, lookup->n, sizeof(fs_node_t));
+  memcpy(node, cntx->n, sizeof(fs_node_t));
   return 1;
 }
 
 int32 fs_entry_find(int8 *path, fs_node_t *node) {
   int32 is_found = -1;
-  if (path[0] != '/') {
-    LOG("path should start with '/'\n");
-    return -1;
-  }
-  uint32 path_len = strlen(path);
+  if (path[0] != '/')
+    return LOG("path should start with '/'\n"), -1;
   int8 ptr[FS_NAME_MAX];
   wbuf_t name = {ptr, FS_NAME_MAX};
-  uint32 si = 1;
-  uint32 ei = 1;
 
-  fs_lookup_t lookup;
-  lookup.name = &name;
-  lookup.n = node;
+  fs_find_ctx_t ctx;
+  ctx.name = &name;
+  ctx.n = node;
   memcpy(fs_root(), node, sizeof(fs_node_t));
-  while (ei < path_len) {
-    while (path[ei] && path[ei] != '/')
-      ei++;
-    bezero(name.ptr, name.len);
-    name.len = ei - si;
-    memcpy(path + si, name.ptr, name.len);
-    fs_dir_iterate(node, fs_check, &lookup);
-    ei++;
-    si = ei;
-  }
+  do {
+    bezero(name.ptr, FS_NAME_MAX);
+    str_between(path, name.ptr, '/');
+    name.len = strlen(name.ptr);
+    if (!name.len)
+      break;
+    fs_dir_iterate(node, fs_find_cb, &ctx);
+    path += name.len + 1;
+  } while (ptr[0]);
+  uint32 path_len = strlen(path);
   uint32 last_entry_name_len = strlen(node->entry.name);
   char *last_entry_name = &path[path_len - last_entry_name_len];
   return memcmp(last_entry_name, node->entry.name, last_entry_name_len);
