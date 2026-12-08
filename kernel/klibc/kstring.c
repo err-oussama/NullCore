@@ -56,3 +56,15 @@ char *strchr(const char *s, uint8 c) {
       return (char *)s + i;
   return NULL;
 }
+
+int str_between(const char *s, char *d, uint8 c) {
+  while (*s && *s != c)
+    s++;
+  if (*s != c)
+    return 0;
+  s++;
+  while (*s && *s != c)
+    *d++ = *s++;
+
+  return 1;
+}
