@@ -234,7 +234,7 @@ end:
 }
 
 int fs_print_node(fs_node_t *n, void *ctx) {
-  kprintf("%s %u Byte ", n->entry.name, n->entry.size);
+  kprintf("%s ", n->entry.name, n->entry.size);
   return 0;
 }
 

@@ -54,15 +54,15 @@ uint32 fs_sector_update(fs_node_t *node, fs_loc_t loc, rbuf_t data) {
 
   bezero(buff, PMM_FRAME_SIZE);
   ata_read_sector(node->entry_lba, buff);
-  fs_node_t *disk_node = buff + node->entry_offset;
-  disk_node->entry.size += data.len;
+  fs_entry_t *disk_entry = buff + node->entry_offset;
+  disk_entry->size += data.len;
 
   ata_write_sector(node->entry_lba, buff);
 
   if (!node->entry_lba)
     memcpy(buff, fs_superblock(), sizeof(fs_superblock_t));
 
-  memcpy(disk_node, node, sizeof(fs_node_t));
+  memcpy(disk_entry, node, sizeof(fs_entry_t));
   pmm_free(buff, 1);
 
   LOG("address: %x\n", (loc.sector * fs_sector_size()) + loc.offset);

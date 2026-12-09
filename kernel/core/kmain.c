@@ -53,21 +53,17 @@ void kmain(multiboot_info *boot_info) {
   /* fs_dir_new("/", "boot"); */
   /* fs_dir_new("/", "home"); */
   /* fs_dir_new("/", "lost+found"); */
-  /**/
   /* fs_dir_new("/home", "err-oussama"); */
-  /**/
   /* fs_dir_new("/home/err-oussama", "Work"); */
   /* fs_dir_new("/home/err-oussama", "Desktop"); */
   /* fs_dir_new("/home/err-oussama", "Pictures"); */
   /* fs_dir_new("/home/err-oussama", "Documents"); */
   /* fs_dir_new("/home/err-oussama", "Downloads"); */
-  /**/
   /* fs_dir_new("/usr", "lib"); */
   /* fs_dir_new("/usr", "lib32"); */
   /* fs_dir_new("/usr", "lib64"); */
   /* fs_dir_new("/usr", "bin"); */
   /* fs_dir_new("/usr", "libx32"); */
-  /**/
   /* fs_file_new("/usr/bin", "gcc"); */
   /* fs_file_new("/usr/bin", "gdb"); */
   /* fs_file_new("/usr/bin", "clang"); */
