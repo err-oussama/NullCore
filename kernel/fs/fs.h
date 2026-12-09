@@ -108,4 +108,8 @@ uint32 fs_sectors_needed(uint32 size);
 
 uint32 fs_map_sector(uint32 index_lba, uint32 sec_id);
 void fs_node_dump(fs_node_t *n);
+
+void fs_dir_new(char *parent_abs_path, char *dir_name);
+void fs_file_new(char *parent_abs_path, char *file_name);
+
 #endif

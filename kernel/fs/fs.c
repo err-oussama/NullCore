@@ -234,7 +234,7 @@ end:
 }
 
 int fs_print_node(fs_node_t *n, void *ctx) {
-  kprintf("%s ", n->entry.name);
+  kprintf("%s %u Byte ", n->entry.name, n->entry.size);
   return 0;
 }
 
@@ -255,4 +255,10 @@ void fs_entry_delete(int8 *path) {
     kprintf("no path: %q\n", path);
     return;
   }
+}
+void fs_dir_new(char *parent_abs_path, char *dir_name) {
+  fs_entry_new(parent_abs_path, dir_name, FS_ENTRY_TYPE_DIR);
+}
+void fs_file_new(char *parent_abs_path, char *file_name) {
+  fs_entry_new(parent_abs_path, file_name, FS_ENTRY_TYPE_FILE);
 }

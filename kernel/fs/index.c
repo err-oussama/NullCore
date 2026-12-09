@@ -77,7 +77,6 @@ uint32 fs_map_sector(uint32 index_lba, uint32 sec_id) {
 }
 
 static int fs_find_cb(fs_node_t *node, void *ctx) {
-
   fs_find_ctx_t *cntx = ctx;
   if (memcmp(node->entry.name, cntx->name->ptr, cntx->name->len))
     return 0;
