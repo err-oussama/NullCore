@@ -176,6 +176,8 @@ void fs_delete_node(fs_node_t *node) {
         kprintf("free %u\n", sec);
       }
     }
+    fs_mark_free(index_lba);
+    kprintf("free %u\n", index_lba);
     index_lba = index->next;
   } while (index_lba);
 
@@ -233,6 +235,39 @@ end:
   pmm_free(entries, 1);
 }
 
+/*
+
+fs_dir callback
+
+for each entry in dir:
+  if entry is dir:
+    push to stack
+    return
+dir don't have any subdir
+return
+
+
+*/
+
+void fs_dir_delete(fs_node_t *node) {
+
+  fs_node_t *stack = pmm_alloc(1);
+  int i = 0;
+  char is_callback_allowed;
+  memcpy(node, stack, sizeof(fs_node_t));
+  while (i >= 0) {
+    fs_dir_iterate(&stack[i], NULL, NULL);
+    /*
+     *	if is leaf
+     *		fs_node_delete(&stack[i])
+     *
+     *
+     */
+  }
+
+  pmm_free(stack, 1);
+}
+
 int fs_print_node(fs_node_t *n, void *ctx) {
   kprintf("%s ", n->entry.name, n->entry.size);
   return 0;
@@ -255,10 +290,13 @@ void fs_entry_delete(int8 *path) {
     kprintf("no path: %q\n", path);
     return;
   }
+  fs_delete_node(&node);
 }
+
 void fs_dir_new(char *parent_abs_path, char *dir_name) {
   fs_entry_new(parent_abs_path, dir_name, FS_ENTRY_TYPE_DIR);
 }
+
 void fs_file_new(char *parent_abs_path, char *file_name) {
   fs_entry_new(parent_abs_path, file_name, FS_ENTRY_TYPE_FILE);
 }

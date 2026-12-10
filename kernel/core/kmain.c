@@ -48,11 +48,7 @@ void kmain(multiboot_info *boot_info) {
   /* fs_dir_new("/", "usr"); */
   /* fs_dir_new("/", "root"); */
   /* fs_dir_new("/", "run"); */
-  /* fs_dir_new("/", "snap"); */
-  /* fs_dir_new("/", "proc"); */
-  /* fs_dir_new("/", "boot"); */
   /* fs_dir_new("/", "home"); */
-  /* fs_dir_new("/", "lost+found"); */
   /* fs_dir_new("/home", "err-oussama"); */
   /* fs_dir_new("/home/err-oussama", "Work"); */
   /* fs_dir_new("/home/err-oussama", "Desktop"); */
@@ -68,10 +64,10 @@ void kmain(multiboot_info *boot_info) {
   /* fs_file_new("/usr/bin", "gdb"); */
   /* fs_file_new("/usr/bin", "clang"); */
   /* fs_file_new("/usr/bin", "python"); */
-
-  fs_ls("/");
-  fs_ls("/usr");
-  fs_ls("/usr/bin");
-  fs_ls("/home/err-oussama");
-  fs_entry_delete("/usr/bin");
+  /* */
+  /*   fs_ls("/"); */
+  /*   fs_ls("/usr"); */
+  /* fs_ls("/usr/bin"); */
+  /*   fs_ls("/home/err-oussama"); */
+  fs_entry_delete("/usr/bin/python");
 }
