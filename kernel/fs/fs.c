@@ -167,13 +167,9 @@ void fs_delete_node(fs_node_t *node) {
 
   do {
     ata_read_sector(index_lba, index);
-    for (uint32 extent_i = 0; extent_i < FS_EXTENTS_MAX; extent_i++) {
-      fs_extent_t *extent = &index->extents[extent_i];
-      uint32 start = extent->start;
-      uint32 end = extent->start + extent->count;
-      for (uint32 sec = start; sec < end; sec++)
-        fs_mark_free(sec);
-    }
+    for (uint32 extent_i = 0; extent_i < FS_EXTENTS_MAX; extent_i++)
+      fs_free_extent(&index->extents[extent_i]);
+
     fs_mark_free(index_lba);
     index_lba = index->next;
   } while (index_lba);
@@ -250,19 +246,17 @@ return
 
 typedef struct {
   fs_node_t *stack;
-  int is_delete_allowed;
   int i;
 } fs_delete_t;
 
 int fs_check(fs_node_t *node, void *ctx) {
   fs_delete_t *de = ctx;
 
-  if (node->entry.type == FS_ENTRY_TYPE_DIR) {
+  if (node->entry.type == FS_ENTRY_TYPE_DIR && node->entry.size) {
     memcpy(node, &de->stack[++de->i], sizeof(fs_node_t));
-    fs_delete_node(node);
     return 1;
   }
-  kprintf("delete: %s\n", node->entry.name);
+  fs_delete_node(node);
   return 0;
 }
 
@@ -274,18 +268,14 @@ void fs_dir_delete(fs_node_t *node) {
     return;
 
   info.i = 0;
-  info.is_delete_allowed = 0;
-
   memcpy(node, info.stack, sizeof(fs_node_t));
   while (info.i >= 0) {
-    kprintf("i :%i\n", info.i);
+    kprintf("i :%i, name: %s  size: %i\n", info.i,
+            info.stack[info.i].entry.name, info.stack[info.i].entry.size);
+    int i = info.i;
     fs_dir_iterate(&info.stack[info.i], fs_check, &info);
-    if (info.is_delete_allowed)
-      kprintf("delete folder %s ", info.stack[info.i].entry.name);
-    else
+    if (i == info.i)
       info.i--;
-
-    /* fs_delete_node(&info.stack[info.i]); */
   }
 
   pmm_free(info.stack, 1);
@@ -299,6 +289,7 @@ void fs_entry_delete(int8 *path) {
   }
   fs_dir_delete(&node);
 }
+
 int fs_print_node(fs_node_t *n, void *ctx) {
   kprintf("%s ", n->entry.name, n->entry.size);
   return 0;

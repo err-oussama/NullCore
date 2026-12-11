@@ -97,6 +97,7 @@ uint32 fs_sector_update(fs_node_t *node, fs_loc_t loc, rbuf_t data);
 void fs_dir_iterate(fs_node_t *node, fs_node_callback_t callback, void *ctx);
 
 void fs_alloc_extent(fs_extent_t *extent);
+void fs_free_extent(fs_extent_t *extent);
 
 void fs_mark_used(uint32 lba);
 void fs_mark_free(uint32 lba);
