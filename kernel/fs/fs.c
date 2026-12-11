@@ -171,15 +171,14 @@ void fs_delete_node(fs_node_t *node) {
       fs_extent_t *extent = &index->extents[extent_i];
       uint32 start = extent->start;
       uint32 end = extent->start + extent->count;
-      for (uint32 sec = start; sec < end; sec++) {
+      for (uint32 sec = start; sec < end; sec++)
         fs_mark_free(sec);
-        kprintf("free %u\n", sec);
-      }
     }
     fs_mark_free(index_lba);
-    kprintf("free %u\n", index_lba);
     index_lba = index->next;
   } while (index_lba);
+
+  kprintf("delete entry: %s\n", node->entry.name);
 
   char *buff = (char *)index;
   ata_read_sector(node->entry_lba, index);
@@ -249,25 +248,57 @@ return
 
 */
 
-void fs_dir_delete(fs_node_t *node) {
+typedef struct {
+  fs_node_t *stack;
+  int is_delete_allowed;
+  int i;
+} fs_delete_t;
 
-  fs_node_t *stack = pmm_alloc(1);
-  int i = 0;
-  char is_callback_allowed;
-  memcpy(node, stack, sizeof(fs_node_t));
-  while (i >= 0) {
-    fs_dir_iterate(&stack[i], NULL, NULL);
-    /*
-     *	if is leaf
-     *		fs_node_delete(&stack[i])
-     *
-     *
-     */
+int fs_check(fs_node_t *node, void *ctx) {
+  fs_delete_t *de = ctx;
+
+  if (node->entry.type == FS_ENTRY_TYPE_DIR) {
+    memcpy(node, &de->stack[++de->i], sizeof(fs_node_t));
+    fs_delete_node(node);
+    return 1;
   }
-
-  pmm_free(stack, 1);
+  kprintf("delete: %s\n", node->entry.name);
+  return 0;
 }
 
+void fs_dir_delete(fs_node_t *node) {
+
+  fs_delete_t info;
+  info.stack = pmm_alloc(1);
+  if (!info.stack)
+    return;
+
+  info.i = 0;
+  info.is_delete_allowed = 0;
+
+  memcpy(node, info.stack, sizeof(fs_node_t));
+  while (info.i >= 0) {
+    kprintf("i :%i\n", info.i);
+    fs_dir_iterate(&info.stack[info.i], fs_check, &info);
+    if (info.is_delete_allowed)
+      kprintf("delete folder %s ", info.stack[info.i].entry.name);
+    else
+      info.i--;
+
+    /* fs_delete_node(&info.stack[info.i]); */
+  }
+
+  pmm_free(info.stack, 1);
+}
+
+void fs_entry_delete(int8 *path) {
+  fs_node_t node;
+  if (fs_entry_find(path, &node)) {
+    kprintf("no path: %q\n", path);
+    return;
+  }
+  fs_dir_delete(&node);
+}
 int fs_print_node(fs_node_t *n, void *ctx) {
   kprintf("%s ", n->entry.name, n->entry.size);
   return 0;
@@ -282,15 +313,6 @@ void fs_ls(int8 *path) {
   kprintf("%s: ", path);
   fs_dir_iterate(&node, fs_print_node, NULL);
   kprintf("\n");
-}
-
-void fs_entry_delete(int8 *path) {
-  fs_node_t node;
-  if (fs_entry_find(path, &node)) {
-    kprintf("no path: %q\n", path);
-    return;
-  }
-  fs_delete_node(&node);
 }
 
 void fs_dir_new(char *parent_abs_path, char *dir_name) {

@@ -65,9 +65,9 @@ void kmain(multiboot_info *boot_info) {
   /* fs_file_new("/usr/bin", "clang"); */
   /* fs_file_new("/usr/bin", "python"); */
   /* */
-  /*   fs_ls("/"); */
-  /*   fs_ls("/usr"); */
+  fs_ls("/");
+  /* fs_ls("/usr"); */
   /* fs_ls("/usr/bin"); */
-  /*   fs_ls("/home/err-oussama"); */
-  fs_entry_delete("/usr/bin/python");
+  /* fs_ls("/home/err-oussama"); */
+  /* fs_entry_delete("/"); */
 }
