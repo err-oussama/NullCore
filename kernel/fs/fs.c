@@ -84,9 +84,14 @@ static void fs_format() {
     fs_mark_used(i);
 
   ata_write_sectors(0, superblock->data_start, buff);
-  pmm_free(buff, frame_count);
   memcpy(superblock, &fs.sb, sizeof(fs_superblock_t));
   fs_bitmap_load();
+
+  void *buffer = pmm_alloc(1);
+  bezero(buffer, PMM_FRAME_SIZE);
+  fs_index_grow(buffer, superblock->root.entry.index_lba);
+  pmm_free(buffer, 1);
+  pmm_free(buff, frame_count);
 }
 
 uint32 fs_sector_size() { return fs.disk.sector_size; }
@@ -230,24 +235,19 @@ end:
   pmm_free(entries, 1);
 }
 
-/*
-
-fs_dir callback
-
-for each entry in dir:
-  if entry is dir:
-    push to stack
-    return
-dir don't have any subdir
-return
-
-
-*/
-
 typedef struct {
   fs_node_t *stack;
   int i;
 } fs_delete_t;
+
+int fs_not_free(fs_node_t *node, void *ctx) {
+  int *f = ctx;
+  if (node->entry_lba) {
+    *f = 1;
+    return 1;
+  }
+  return 0;
+}
 
 int fs_check(fs_node_t *node, void *ctx) {
   fs_delete_t *de = ctx;
@@ -261,23 +261,25 @@ int fs_check(fs_node_t *node, void *ctx) {
 }
 
 void fs_dir_delete(fs_node_t *node) {
-
   fs_delete_t info;
   info.stack = pmm_alloc(1);
+
   if (!info.stack)
     return;
 
   info.i = 0;
   memcpy(node, info.stack, sizeof(fs_node_t));
   while (info.i >= 0) {
-    kprintf("i :%i, name: %s  size: %i\n", info.i,
-            info.stack[info.i].entry.name, info.stack[info.i].entry.size);
     int i = info.i;
-    fs_dir_iterate(&info.stack[info.i], fs_check, &info);
+
+    fs_node_t *n = &info.stack[i];
+    kprintf("i :%i, name: %s, size: %i\n", i, n->entry.name, n->entry.size);
+
+    fs_dir_iterate(n, fs_check, &info);
+
     if (i == info.i)
       info.i--;
   }
-
   pmm_free(info.stack, 1);
 }
 

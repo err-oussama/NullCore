@@ -113,4 +113,5 @@ void fs_node_dump(fs_node_t *n);
 void fs_dir_new(char *parent_abs_path, char *dir_name);
 void fs_file_new(char *parent_abs_path, char *file_name);
 
+uint32 fs_index_grow(fs_index_t *index, uint32 index_lba);
 #endif
