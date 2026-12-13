@@ -209,9 +209,10 @@ void fs_dir_iterate(fs_node_t *node, fs_node_callback_t callback, void *ctx) {
   bezero(entries, PMM_FRAME_SIZE);
 
   fs_node_t n;
-  uint32 offset = 0;
   uint32 index_lba = node->entry.index_lba;
 
+  uint32 size = 0;
+  uint32 node_size = node->entry.size;
   do {
     ata_read_sector(index_lba, index);
     for (uint32 extent_i = 0; extent_i < FS_EXTENTS_MAX; extent_i++) {
@@ -220,9 +221,11 @@ void fs_dir_iterate(fs_node_t *node, fs_node_callback_t callback, void *ctx) {
       uint32 end = extent->start + extent->count;
       for (uint32 sec = start; sec < end; sec++) {
         ata_read_sector(sec, entries);
-        for (uint32 entry_i = 0;
-             entry_i < FS_ENTRY_MAX && offset < node->entry.size; entry_i++) {
+        uint32 offset = 0;
+        for (uint32 entry_i = 0; entry_i < FS_ENTRY_MAX && size < node_size;
+             entry_i++) {
           if (entries[entry_i].index_lba) {
+            size += sizeof(fs_entry_t);
             memcpy(&entries[entry_i], &n.entry, sizeof(fs_entry_t));
             n.entry_lba = sec;
             n.entry_offset = offset % fs_sector_size();
@@ -258,7 +261,8 @@ int fs_not_free(fs_node_t *node, void *ctx) {
 int fs_check(fs_node_t *node, fs_node_t *parent, void *ctx) {
   fs_delete_t *de = ctx;
 
-  if (node->entry.type == FS_ENTRY_TYPE_DIR && node->entry.size) {
+  if (node->entry.size && node->entry.type == FS_ENTRY_TYPE_DIR) {
+    kprintf("push to stack\n");
     memcpy(node, &de->stack[++de->i], sizeof(fs_node_t));
     return 1;
   }
@@ -280,6 +284,7 @@ void fs_dir_delete(fs_node_t *node) {
     fs_node_t *n = &info.stack[i];
     kprintf("i :%i, name: %s, size: %i\n", i, n->entry.name, n->entry.size);
     fs_dir_iterate(n, fs_check, &info);
+
     if (i == info.i)
       info.i--;
   }
