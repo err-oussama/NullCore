@@ -69,7 +69,8 @@ typedef struct {
   uint32 offset;
 } fs_loc_t;
 
-typedef int (*fs_node_callback_t)(fs_node_t *node, void *ctx);
+typedef int (*fs_node_callback_t)(fs_node_t *node, fs_node_t *parent,
+                                  void *ctx);
 
 _Static_assert(sizeof(fs_node_t) == 72, "fs_entry_t must be 72 byte");
 _Static_assert(sizeof(fs_entry_t) == 64, "fs_entry_t must be 64 byte");

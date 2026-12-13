@@ -163,7 +163,7 @@ void fs_entry_new(int8 *path, int8 *name, uint8 type) {
   fs_write(&node, node.entry.size, (rbuf_t){&entry, sizeof(fs_entry_t)});
 }
 
-void fs_delete_node(fs_node_t *node) {
+void fs_delete_node(fs_node_t *node, fs_node_t *parent) {
 
   uint32 index_lba = node->entry.index_lba;
   fs_index_t *index = pmm_alloc(1);
@@ -178,6 +178,7 @@ void fs_delete_node(fs_node_t *node) {
     fs_mark_free(index_lba);
     index_lba = index->next;
   } while (index_lba);
+  fs_bitmap_flush();
 
   kprintf("delete entry: %s\n", node->entry.name);
 
@@ -185,8 +186,13 @@ void fs_delete_node(fs_node_t *node) {
   ata_read_sector(node->entry_lba, index);
   bezero(buff + node->entry_offset, sizeof(fs_entry_t));
   ata_write_sector(node->entry_lba, index);
+
+  ata_read_sector(parent->entry_lba, index);
+  parent->entry.size -= sizeof(fs_entry_t);
+  memcpy(&parent->entry, buff + parent->entry_offset, sizeof(fs_entry_t));
+  ata_write_sector(parent->entry_lba, index);
+
   pmm_free(index, 1);
-  fs_bitmap_flush();
 }
 
 void fs_dir_iterate(fs_node_t *node, fs_node_callback_t callback, void *ctx) {
@@ -220,7 +226,7 @@ void fs_dir_iterate(fs_node_t *node, fs_node_callback_t callback, void *ctx) {
             memcpy(&entries[entry_i], &n.entry, sizeof(fs_entry_t));
             n.entry_lba = sec;
             n.entry_offset = offset % fs_sector_size();
-            if (callback(&n, ctx))
+            if (callback(&n, node, ctx))
               goto end;
           }
           offset += sizeof(fs_entry_t);
@@ -249,14 +255,14 @@ int fs_not_free(fs_node_t *node, void *ctx) {
   return 0;
 }
 
-int fs_check(fs_node_t *node, void *ctx) {
+int fs_check(fs_node_t *node, fs_node_t *parent, void *ctx) {
   fs_delete_t *de = ctx;
 
   if (node->entry.type == FS_ENTRY_TYPE_DIR && node->entry.size) {
     memcpy(node, &de->stack[++de->i], sizeof(fs_node_t));
     return 1;
   }
-  fs_delete_node(node);
+  fs_delete_node(node, parent);
   return 0;
 }
 
@@ -271,12 +277,9 @@ void fs_dir_delete(fs_node_t *node) {
   memcpy(node, info.stack, sizeof(fs_node_t));
   while (info.i >= 0) {
     int i = info.i;
-
     fs_node_t *n = &info.stack[i];
     kprintf("i :%i, name: %s, size: %i\n", i, n->entry.name, n->entry.size);
-
     fs_dir_iterate(n, fs_check, &info);
-
     if (i == info.i)
       info.i--;
   }
@@ -292,7 +295,7 @@ void fs_entry_delete(int8 *path) {
   fs_dir_delete(&node);
 }
 
-int fs_print_node(fs_node_t *n, void *ctx) {
+int fs_print_node(fs_node_t *n, fs_node_t *parent, void *ctx) {
   kprintf("%s ", n->entry.name, n->entry.size);
   return 0;
 }
