@@ -15,6 +15,9 @@ ifeq ($(DEBUG),1)
 	CFLAGS += -DDEBUG
 endif
 
+ifeq ($(NEW),1)
+	CFLAGS += -DNEW
+endif
 
 # Files
 ASM_SRC := $(shell find . -name "*.asm" ! -name "user_program_asm.asm")
