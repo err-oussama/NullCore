@@ -166,6 +166,8 @@ void fs_entry_new(int8 *path, int8 *name, uint8 type) {
 void fs_delete_node(fs_node_t *node, fs_node_t *parent) {
 
   uint32 index_lba = node->entry.index_lba;
+  if (node->entry_lba == fs_root()->entry_lba)
+    return;
   fs_index_t *index = pmm_alloc(1);
   if (!index)
     return;
@@ -185,11 +187,15 @@ void fs_delete_node(fs_node_t *node, fs_node_t *parent) {
   bezero(buff + node->entry_offset, sizeof(fs_entry_t));
   ata_write_sector(node->entry_lba, index);
 
+  if (!parent->entry.index_lba)
+    goto end;
+
   ata_read_sector(parent->entry_lba, index);
   parent->entry.size -= sizeof(fs_entry_t);
   memcpy(&parent->entry, buff + parent->entry_offset, sizeof(fs_entry_t));
   ata_write_sector(parent->entry_lba, index);
 
+end:
   pmm_free(index, 1);
 }
 
@@ -283,6 +289,7 @@ void fs_dir_delete(fs_node_t *node) {
     if (i == info.i)
       info.i--;
   }
+
   pmm_free(info.stack, 1);
 }
 
@@ -293,11 +300,10 @@ void fs_entry_delete(int8 *path) {
     kprintf("no path: %q\n", path);
     return;
   }
-  switch (node.entry.type) {
 
+  switch (node.entry.type) {
   case FS_ENTRY_TYPE_DIR:
     fs_dir_delete(&node);
-    break;
   case FS_ENTRY_TYPE_FILE:
     fs_delete_node(&node, &parent);
     break;

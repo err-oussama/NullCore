@@ -116,8 +116,8 @@ static int fs_entry_and_parent_find_cb(fs_node_t *node, fs_node_t *parent,
   fs_find_ctx_t *cntx = ctx;
   if (memcmp(node->entry.name, cntx->name->ptr, cntx->name->len))
     return 0;
-  memcpy(node, cntx->n, sizeof(fs_node_t));
   memcpy(parent, cntx->p, sizeof(fs_node_t));
+  memcpy(node, cntx->n, sizeof(fs_node_t));
   return 1;
 }
 
@@ -131,6 +131,8 @@ int32 fs_entry_and_parent_find(int8 *path, fs_node_t *node, fs_node_t *parent) {
   fs_find_ctx_t ctx;
   ctx.name = &name;
   ctx.n = node;
+  ctx.p = parent;
+  bezero(parent, sizeof(fs_node_t));
   memcpy(fs_root(), node, sizeof(fs_node_t));
   do {
     bezero(name.ptr, FS_NAME_MAX);
@@ -138,7 +140,7 @@ int32 fs_entry_and_parent_find(int8 *path, fs_node_t *node, fs_node_t *parent) {
     name.len = strlen(name.ptr);
     if (!name.len)
       break;
-    fs_dir_iterate(node, fs_find_cb, &ctx);
+    fs_dir_iterate(node, fs_entry_and_parent_find_cb, &ctx);
     path += name.len + 1;
   } while (ptr[0]);
   uint32 path_len = strlen(path);
