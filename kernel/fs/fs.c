@@ -180,8 +180,6 @@ void fs_delete_node(fs_node_t *node, fs_node_t *parent) {
   } while (index_lba);
   fs_bitmap_flush();
 
-  kprintf("delete entry: %s\n", node->entry.name);
-
   char *buff = (char *)index;
   ata_read_sector(node->entry_lba, index);
   bezero(buff + node->entry_offset, sizeof(fs_entry_t));
@@ -262,7 +260,6 @@ int fs_check(fs_node_t *node, fs_node_t *parent, void *ctx) {
   fs_delete_t *de = ctx;
 
   if (node->entry.size && node->entry.type == FS_ENTRY_TYPE_DIR) {
-    kprintf("push to stack\n");
     memcpy(node, &de->stack[++de->i], sizeof(fs_node_t));
     return 1;
   }
@@ -282,9 +279,7 @@ void fs_dir_delete(fs_node_t *node) {
   while (info.i >= 0) {
     int i = info.i;
     fs_node_t *n = &info.stack[i];
-    kprintf("i :%i, name: %s, size: %i\n", i, n->entry.name, n->entry.size);
     fs_dir_iterate(n, fs_check, &info);
-
     if (i == info.i)
       info.i--;
   }
@@ -293,11 +288,22 @@ void fs_dir_delete(fs_node_t *node) {
 
 void fs_entry_delete(int8 *path) {
   fs_node_t node;
-  if (fs_entry_find(path, &node)) {
+  fs_node_t parent;
+  if (fs_entry_and_parent_find(path, &node, &parent)) {
     kprintf("no path: %q\n", path);
     return;
   }
-  fs_dir_delete(&node);
+  switch (node.entry.type) {
+
+  case FS_ENTRY_TYPE_DIR:
+    fs_dir_delete(&node);
+    break;
+  case FS_ENTRY_TYPE_FILE:
+    fs_delete_node(&node, &parent);
+    break;
+  default:
+    kprintf("[Error] fs_entry_delete unknown entry type\n");
+  }
 }
 
 int fs_print_node(fs_node_t *n, fs_node_t *parent, void *ctx) {

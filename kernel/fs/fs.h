@@ -80,6 +80,8 @@ void fs_disk_init();
 
 void fs_entry_new(int8 *path, int8 *name, uint8 type);
 int32 fs_entry_find(int8 *path, fs_node_t *node);
+int32 fs_entry_and_parent_find(int8 *path, fs_node_t *node, fs_node_t *parent);
+
 void fs_entry_delete(int8 *path);
 
 void fs_ls(int8 *path);

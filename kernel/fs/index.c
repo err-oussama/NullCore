@@ -8,6 +8,7 @@
 typedef struct {
   wbuf_t *name;
   fs_node_t *n;
+  fs_node_t *p;
 } fs_find_ctx_t;
 
 uint32 fs_index_ctx(fs_index_t *index, uint32 sector) {
@@ -85,6 +86,42 @@ static int fs_find_cb(fs_node_t *node, fs_node_t *parent, void *ctx) {
 }
 
 int32 fs_entry_find(int8 *path, fs_node_t *node) {
+  int32 is_found = -1;
+  if (path[0] != '/')
+    return LOG("path should start with '/'\n"), -1;
+  int8 ptr[FS_NAME_MAX];
+  wbuf_t name = {ptr, FS_NAME_MAX};
+
+  fs_find_ctx_t ctx;
+  ctx.name = &name;
+  ctx.n = node;
+  memcpy(fs_root(), node, sizeof(fs_node_t));
+  do {
+    bezero(name.ptr, FS_NAME_MAX);
+    str_between(path, name.ptr, '/');
+    name.len = strlen(name.ptr);
+    if (!name.len)
+      break;
+    fs_dir_iterate(node, fs_find_cb, &ctx);
+    path += name.len + 1;
+  } while (ptr[0]);
+  uint32 path_len = strlen(path);
+  uint32 last_entry_name_len = strlen(node->entry.name);
+  char *last_entry_name = &path[path_len - last_entry_name_len];
+  return memcmp(last_entry_name, node->entry.name, last_entry_name_len);
+}
+
+static int fs_entry_and_parent_find_cb(fs_node_t *node, fs_node_t *parent,
+                                       void *ctx) {
+  fs_find_ctx_t *cntx = ctx;
+  if (memcmp(node->entry.name, cntx->name->ptr, cntx->name->len))
+    return 0;
+  memcpy(node, cntx->n, sizeof(fs_node_t));
+  memcpy(parent, cntx->p, sizeof(fs_node_t));
+  return 1;
+}
+
+int32 fs_entry_and_parent_find(int8 *path, fs_node_t *node, fs_node_t *parent) {
   int32 is_found = -1;
   if (path[0] != '/')
     return LOG("path should start with '/'\n"), -1;
