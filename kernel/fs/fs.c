@@ -152,8 +152,7 @@ void fs_entry_new(int8 *path, int8 *name, uint8 type) {
   if (!fs.sb.root.entry.index_lba)
     return;
   fs_node_t node;
-
-  if (fs_entry_find(path, &node))
+  if (fs_entry_find(path, &node, NULL))
     return;
   fs_entry_t entry;
 
@@ -296,7 +295,7 @@ void fs_dir_delete(fs_node_t *node) {
 void fs_entry_delete(int8 *path) {
   fs_node_t node;
   fs_node_t parent;
-  if (fs_entry_and_parent_find(path, &node, &parent)) {
+  if (fs_entry_find(path, &node, &parent)) {
     kprintf("no path: %q\n", path);
     return;
   }
@@ -319,7 +318,7 @@ int fs_print_node(fs_node_t *n, fs_node_t *parent, void *ctx) {
 
 void fs_ls(int8 *path) {
   fs_node_t node;
-  if (fs_entry_find(path, &node)) {
+  if (fs_entry_find(path, &node, NULL)) {
     kprintf("no path: %q\n", path);
     return;
   }

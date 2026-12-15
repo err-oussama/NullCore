@@ -26,7 +26,7 @@ uint32 fs_read_h(uint32 index_lba, uint32 offset, wbuf_t buffer) {
 
 uint32 fs_read(int8 *path, uint32 offset, wbuf_t buffer) {
   fs_node_t node;
-  if (fs_entry_find(path, &node))
+  if (fs_entry_find(path, &node, NULL))
     return 0;
   if (offset > node.entry.size && !(buffer.len % fs_sector_size()))
     return 0;
@@ -39,10 +39,10 @@ void fs_write(fs_node_t *node, uint32 offset, rbuf_t data) {
   uint32 lba = fs_map_sector(node->entry.index_lba, sector_index);
   if (!lba)
     return;
-  fs_sector_update(node, (fs_loc_t){lba, sector_offset}, data);
+  fs_node_update(node, (fs_loc_t){lba, sector_offset}, data);
 }
 
-uint32 fs_sector_update(fs_node_t *node, fs_loc_t loc, rbuf_t data) {
+uint32 fs_sector_update(fs_loc_t loc, rbuf_t data) {
 
   void *buff = pmm_alloc(1);
   if (!buff)
@@ -51,12 +51,22 @@ uint32 fs_sector_update(fs_node_t *node, fs_loc_t loc, rbuf_t data) {
   ata_read_sector(loc.sector, buff);
   memcpy(data.ptr, buff + loc.offset, data.len);
   ata_write_sector(loc.sector, buff);
+  pmm_free(buff, 1);
+  return 0;
+}
+
+uint32 fs_node_update(fs_node_t *node, fs_loc_t loc, rbuf_t data) {
+
+  fs_sector_update(loc, data);
+
+  void *buff = pmm_alloc(1);
+  if (!buff)
+    return 1;
 
   bezero(buff, PMM_FRAME_SIZE);
   ata_read_sector(node->entry_lba, buff);
   fs_entry_t *disk_entry = buff + node->entry_offset;
   disk_entry->size += data.len;
-
   ata_write_sector(node->entry_lba, buff);
 
   if (!node->entry_lba)

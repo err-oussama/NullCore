@@ -79,8 +79,8 @@ _Static_assert(sizeof(fs_extent_t) == 8, "fs_extent_t must be 8 byte");
 void fs_disk_init();
 
 void fs_entry_new(int8 *path, int8 *name, uint8 type);
-int32 fs_entry_find(int8 *path, fs_node_t *node);
-int32 fs_entry_and_parent_find(int8 *path, fs_node_t *node, fs_node_t *parent);
+// int32 fs_entry_find(int8 *path, fs_node_t *node);
+int32 fs_entry_find(int8 *path, fs_node_t *node, fs_node_t *parent);
 
 void fs_entry_delete(int8 *path);
 
@@ -95,7 +95,7 @@ fs_t *fs_fs();
 uint32 fs_read(int8 *path, uint32 offset, wbuf_t buffer);
 uint32 fs_read_h(uint32 index_lba, uint32 offset, wbuf_t buffer);
 void fs_write(fs_node_t *node, uint32 offset, rbuf_t data);
-uint32 fs_sector_update(fs_node_t *node, fs_loc_t loc, rbuf_t data);
+uint32 fs_node_update(fs_node_t *node, fs_loc_t loc, rbuf_t data);
 
 void fs_dir_iterate(fs_node_t *node, fs_node_callback_t callback, void *ctx);
 
