@@ -41,6 +41,10 @@ void kmain(multiboot_info *boot_info) {
 #ifdef NEW
 
   fs_file_new("/", "file");
+  fs_file_new("/", "file");
+  fs_file_new("/", "file");
+  fs_file_new("/", "file");
+  fs_file_new("/", "file");
   fs_dir_new("/", "var");
   fs_dir_new("/", "sys");
   fs_dir_new("/", "dev");

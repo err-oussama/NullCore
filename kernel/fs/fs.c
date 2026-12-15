@@ -147,15 +147,40 @@ void fs_init_entry(fs_entry_t *entry, char *name, uint8 type) {
   pmm_free(buff, 1);
 }
 
-void fs_entry_new(int8 *path, int8 *name, uint8 type) {
+typedef struct {
+  uint32 is_exit;
+  char *name;
 
+} fs_new_t;
+
+int fs_exist(fs_node_t *node, fs_node_t *parent, void *ctx) {
+  fs_new_t *f = ctx;
+
+  if (memcmp(f->name, node->entry.name, strlen(node->entry.name) + 1))
+    return 0;
+
+  f->is_exit = 1;
+
+  return 1;
+}
+
+void fs_entry_new(int8 *path, int8 *name, uint8 type) {
   if (!fs.sb.root.entry.index_lba)
     return;
+
   fs_node_t node;
   if (fs_entry_find(path, &node, NULL))
     return;
-  fs_entry_t entry;
+  fs_new_t f;
+  f.is_exit = 0;
+  f.name = name;
+  fs_dir_iterate(&node, fs_exist, &f);
+  if (f.is_exit) {
+    kprintf("enry already exist\n");
+    return;
+  }
 
+  fs_entry_t entry;
   fs_init_entry(&entry, name, type);
   if (!entry.index_lba)
     return;
