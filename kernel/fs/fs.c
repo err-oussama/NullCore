@@ -337,7 +337,7 @@ void fs_entry_delete(int8 *path) {
 }
 
 int fs_print_node(fs_node_t *n, fs_node_t *parent, void *ctx) {
-  kprintf("%s ", n->entry.name, n->entry.size);
+  kprintf("%s %i ", n->entry.name, n->entry.size);
   return 0;
 }
 
