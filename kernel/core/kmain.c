@@ -39,24 +39,19 @@ void kmain(multiboot_info *boot_info) {
   banner();
   fs_disk_init();
 
-#ifdef NEW
-
-  char *data = "GGGGGGGGGGBBBBBBBBBBCCCCCCCCCCDDDDDDDDDDEEEEEEEEEEFFFFFFFFFF";
+  char *data = "AAAAAAAAAABBBBBBBBBBCCCCCCCCCCDDDDDDDDDDEEEEEEEEEEFFFFFFFFFFGGG"
+               "GGGGGGGHHHHHHHHHHIIIIIIIIIIJJJJJJJJJJ";
 
   uint32 size = strlen(data);
-  kprintf("size: %u\n", size);
-  char *buff = pmm_alloc(1);
+  kprintf("%u\n", size);
+  uint32 count = 5;
+  char *buff = pmm_alloc(count);
   fs_file_new("/", "file");
-  fs_sys_write("/file", 0, 10, (rbuf_t){data, size});
+  for (uint32 i = 0; i < 100; i++)
+    fs_sys_write("/file", 1, 0, (rbuf_t){data, size});
 
-  fs_read("/file", 0, (wbuf_t){buff, PMM_FRAME_SIZE});
+  fs_read("/file", 0, (wbuf_t){buff, count * PMM_FRAME_SIZE});
   kprintf("%s\n", buff);
-  pmm_free(buff, 1);
 
-#else
-  fs_entry_delete("/file");
-
-#endif
-
-  fs_ls("/");
+  pmm_free(buff, count);
 }

@@ -93,11 +93,10 @@ fs_superblock_t *fs_superblock();
 fs_t *fs_fs();
 
 uint32 fs_read(int8 *path, uint32 offset, wbuf_t buffer);
-uint32 fs_read_h(uint32 index_lba, uint32 offset, wbuf_t buffer);
+uint32 fs_read_h(uint32 index_lba, uint32 size, uint32 offset, wbuf_t buffer);
 void fs_write(fs_node_t *node, uint32 offset, rbuf_t data);
 void fs_sys_write(char *path, uint32 a, uint32 offset, rbuf_t data);
-uint32 fs_node_update(fs_node_t *node, uint32 offset, fs_loc_t loc,
-                      rbuf_t data);
+uint32 fs_node_update(fs_node_t *node, uint32 offset, rbuf_t data);
 
 void fs_dir_iterate(fs_node_t *node, fs_node_callback_t callback, void *ctx);
 
