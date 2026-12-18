@@ -39,9 +39,13 @@ void kmain(multiboot_info *boot_info) {
   banner();
   fs_disk_init();
 
-  char *data = "AAAAAAAAAABBBBBBBBBBCCCCCCCCCCDDDDDDDDDDEEEEEEEEEEFFFFFFFFFFGGG"
-               "GGGGGGGHHHHHHHHHHIIIIIIIIIIJJJJJJJJJJ";
-
+  char *data = "AAAAAAAAAAAAAAAA"
+               "BBBBBBBBBBBBBBBB"
+               "CCCCCCCCCCCCCCCC"
+               "DDDDDDDDDDDDDDDD"
+               "EEEEEEEEEEEEEEEE"
+               "FFFFFFFFFFFFFFFF"
+               "GGGGGGGGGGGGGGGG";
   uint32 size = strlen(data);
   kprintf("%u\n", size);
   uint32 count = 5;

@@ -33,10 +33,6 @@ uint32 fs_read(int8 *path, uint32 offset, wbuf_t buffer) {
   return fs_read_h(node.entry.index_lba, node.entry.size, offset, buffer);
 }
 
-void fs_write(fs_node_t *node, uint32 offset, rbuf_t data) {
-  fs_node_update(node, offset, data);
-}
-
 void fs_sys_write(char *path, uint32 a, uint32 offset, rbuf_t data) {
   fs_node_t node;
   if (fs_entry_find(path, &node, NULL))
@@ -69,32 +65,33 @@ uint32 fs_sector_update(fs_loc_t loc, rbuf_t data) {
   return size;
 }
 
-uint32 fs_node_update(fs_node_t *node, uint32 offset, rbuf_t data) {
+uint32 fs_write(fs_node_t *node, uint32 offset, rbuf_t data) {
 
   if (offset > node->entry.size)
     return 1;
 
   uint32 size = 0;
-  uint32 i = offset + data.len;
-  if (node->entry.size < i)
-    size = i - node->entry.size;
-
+  uint32 len = data.len;
   uint32 written = 0;
+
   do {
     uint32 sector_index = offset / fs_sector_size();
-    offset %= fs_sector_size();
+    uint32 sector_offset = offset % fs_sector_size();
+
     uint32 lba = fs_map_sector(node->entry.index_lba, sector_index);
     if (!lba)
       break;
-    written = fs_sector_update((fs_loc_t){lba, offset}, data);
+    written = fs_sector_update((fs_loc_t){lba, sector_offset}, data);
+    size += written;
+
+    sector_offset += written;
     offset += written;
     data.len -= written;
     data.ptr += written;
-
   } while (written);
 
-  if (written != data.len)
-    kprintf("fialed to write the whole data only write: %u\n", written);
+  if (size != len)
+    kprintf("fialed to write the whole data only write: %u\n", size);
   void *buff = pmm_alloc(1);
   if (!buff)
     return 1;
