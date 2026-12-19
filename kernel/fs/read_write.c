@@ -74,6 +74,12 @@ uint32 fs_write(fs_node_t *node, uint32 offset, rbuf_t data) {
   uint32 len = data.len;
   uint32 written = 0;
 
+  uint32 s = data.len + offset;
+  if (s > node->entry.size)
+    s -= node->entry.size;
+  else
+    s = 0;
+
   do {
     uint32 sector_index = offset / fs_sector_size();
     uint32 sector_offset = offset % fs_sector_size();
@@ -99,7 +105,7 @@ uint32 fs_write(fs_node_t *node, uint32 offset, rbuf_t data) {
   bezero(buff, PMM_FRAME_SIZE);
   ata_read_sector(node->entry_lba, buff);
   fs_entry_t *disk_entry = buff + node->entry_offset;
-  disk_entry->size += size;
+  disk_entry->size += s;
   ata_write_sector(node->entry_lba, buff);
 
   if (!node->entry_lba)
