@@ -56,7 +56,7 @@ A minimal x86 32-bit kernel built from scratch for educational purposes.
 - [x] ATA/IDE disk driver
 - [x] Filesystem format (on-disk layout, superblock)
 - [x] Directory structure / path resolution
-- [ ] File allocation & free space tracking
+- [x] File allocation & free space tracking
 - [ ] sys_read, sys_write (file-backed)
 
 
