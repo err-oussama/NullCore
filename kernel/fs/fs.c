@@ -1,6 +1,7 @@
 #include "types.h"
 #include <ata.h>
 #include <fs.h>
+#include <fs_internal.h>
 #include <kprint.h>
 #include <kstring.h>
 #include <pmm.h>
@@ -184,7 +185,7 @@ void fs_entry_new(int8 *path, int8 *name, uint8 type) {
   fs_init_entry(&entry, name, type);
   if (!entry.index_lba)
     return;
-  fs_write(&node, node.entry.size, (rbuf_t){&entry, sizeof(fs_entry_t)});
+  fs_entry_write(&node, node.entry.size, (rbuf_t){&entry, sizeof(fs_entry_t)});
 }
 
 void fs_delete_node(fs_node_t *node, fs_node_t *parent) {
@@ -317,7 +318,7 @@ void fs_dir_delete(fs_node_t *node) {
   pmm_free(info.stack, 1);
 }
 
-void fs_entry_delete(int8 *path) {
+void fs_rm(int8 *path) {
   fs_node_t node;
   fs_node_t parent;
   if (fs_entry_find(path, &node, &parent)) {

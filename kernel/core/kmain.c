@@ -50,11 +50,13 @@ void kmain(multiboot_info *boot_info) {
   kprintf("%u\n", size);
   uint32 count = 5;
   char *buff = pmm_alloc(count);
+  fill_disk();
   fs_file_new("/", "file");
   for (uint32 i = 0; i < 100; i++)
-    fs_sys_write("/file", 1, 0, (rbuf_t){data, size});
+    fs_write("/file", MAX_INT, (rbuf_t){data, size});
 
-  fs_read("/file", 0, (wbuf_t){buff, count * PMM_FRAME_SIZE});
+  fs_read("/file", 0, (wbuf_t){buff, 0x10});
+  fs_rm("/");
   kprintf("%s\n", buff);
 
   pmm_free(buff, count);

@@ -1,5 +1,5 @@
 #include <ata.h>
-#include <fs.h>
+#include <fs_internal.h>
 #include <kprint.h>
 #include <pmm.h>
 

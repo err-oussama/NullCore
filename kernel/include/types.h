@@ -2,6 +2,7 @@
 #define TYPES_H
 
 #define PAGE_SIZE 0x1000
+#define MAX_INT 4294967295
 
 #define NULL (void *)0x0
 
