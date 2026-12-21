@@ -40,7 +40,6 @@ A minimal x86 32-bit kernel built from scratch for educational purposes.
 - [x] ELF loader
 - [x] First user process
 
-
 ### Networking
 - [x] PCI enumeration
 - [x] NIC driver (RTL8139: TX, RX, interrupts)
@@ -51,19 +50,27 @@ A minimal x86 32-bit kernel built from scratch for educational purposes.
 - [x] UDP
 - [x] TCP
 
-
 ### Filesystem
 - [x] ATA/IDE disk driver
 - [x] Filesystem format (on-disk layout, superblock)
 - [x] Directory structure / path resolution
 - [x] File allocation & free space tracking
-- [ ] sys_read, sys_write (file-backed)
-
-
-### Shell
+- [x] Kernel API: read, write, create, remove, list
+ 
+### Kernel Shell
+- [ ] Keyboard ring buffer
+- [ ] Line editor (echo, backspace, enter)
+- [ ] Command parser and dispatch table
+- [ ] Filesystem builtins (ls, cat, mkdir, touch, rm, write, cd, pwd)
+- [ ] Run a program from disk (load ELF, start in ring 3)
+ 
+### Later
+- [ ] fd table and file syscalls (open, read, write, close)
+- [ ] Blocking I/O (wait queues, sleep/wake)
+- [ ] Socket syscalls
 - [ ] fork / exec
-- [ ] Basic shell (load and run programs from disk)
-
+- [ ] Userspace shell
+ 
 ---
 
 ## Project Structure
