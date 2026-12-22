@@ -35,6 +35,7 @@ INCL   	:= 	-I./kernel/interrupts/ \
 						-I./kernel/process/ \
 						-I./kernel/memory/ \
 						-I./kernel/klibc/ \
+						-I./kernel/shell/ \
 						-I./kernel/boot/ \
 						-I./kernel/core/ \
 						-I./kernel/cpu/ \
