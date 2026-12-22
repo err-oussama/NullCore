@@ -28,6 +28,6 @@ void init_kernel(multiboot_info *boot_info) {
   ata_drive_setup();
   pci_setup();
   eth_init();
-  key_board_init();
+  kbd_init();
   enable_interrupt();
 }
