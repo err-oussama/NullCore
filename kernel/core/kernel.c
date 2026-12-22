@@ -3,6 +3,7 @@
 #include <eth.h>
 #include <gdt.h>
 #include <idt.h>
+#include <keyboard.h>
 #include <kheap.h>
 #include <pci.h>
 #include <pic.h>
@@ -27,5 +28,6 @@ void init_kernel(multiboot_info *boot_info) {
   ata_drive_setup();
   pci_setup();
   eth_init();
+  key_board_init();
   enable_interrupt();
 }
