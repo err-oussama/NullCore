@@ -24,13 +24,15 @@ void vga_clear_screen() {
   for (uint32 i = 0; i < VGA_MAX_ROW * (VGA_MAX_COL); i++)
     vga[i] = ((VGA_BLACK << 4 | VGA_BLACK) << 8) | ' ';
 }
+
 void vga_put_char(uint8 c, int fg, int bg) {
 
   switch (c) {
 
   case '\b':
+    if (vga_offset)
+      vga_offset--;
     vga[vga_offset] = ((bg << 4 | fg) << 8) | ' ';
-    vga_offset--;
     break;
 
   case '\n':

@@ -30,13 +30,13 @@ void kmain(multiboot_info *boot_info) {
     }
 
     buff[i] = ring[tail];
+    kprint_cha(buff[i]);
     tail++;
     if (tail == PMM_FRAME_SIZE)
       tail = 0;
 
-    /* kprintf("%s, %u, %u: ", buff, tail, i); */
     if (buff[i] == '\n') {
-      kprintf("%q", buff);
+      kprintf("%s", buff);
       bezero(buff, PMM_FRAME_SIZE);
       i = 0;
     } else
