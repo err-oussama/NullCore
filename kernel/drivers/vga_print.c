@@ -23,6 +23,7 @@ volatile uint16 *vga = (uint16 *)0xB8000;
 void vga_clear_screen() {
   for (uint32 i = 0; i < VGA_MAX_ROW * (VGA_MAX_COL); i++)
     vga[i] = ((VGA_BLACK << 4 | VGA_BLACK) << 8) | ' ';
+  vga_offset = 0;
 }
 
 void vga_put_char(uint8 c, int fg, int bg) {
