@@ -30,10 +30,13 @@ uint32 kbd_init() {
 void keyboard_handler() {
   uint8 scancode = inb(0x60);
   if (!(scancode & 0x80)) {
+    if (scancode >= sizeof(scancode_map))
+      goto end;
     ring_buffer[head] = scancode_map[scancode];
     head++;
     if (head == PMM_FRAME_SIZE)
       head = 0;
   }
+end:
   pic_send_eoi(0x1);
 }
