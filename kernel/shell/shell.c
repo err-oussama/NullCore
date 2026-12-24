@@ -43,6 +43,9 @@ void cd(char *cmd) {
     uint32 i = strlen(cwd);
     while (cwd[--i] != '/')
       cwd[i] = 0;
+    if (i)
+      cwd[i] = 0;
+
     return;
   }
   char *full_path = pmm_alloc(1);
