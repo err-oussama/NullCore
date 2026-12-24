@@ -1,4 +1,5 @@
 #include "kprint.h"
+#include "types.h"
 #include <fs.h>
 #include <kernel.h>
 #include <keyboard.h>
@@ -11,6 +12,83 @@ static char cwd[64] = "/";
 
 void shell_banner() { kprintf("%s$ ", cwd); }
 
+void set_first_parm_name(char *cmd, char *s, uint32 i) {
+  uint32 j = 0;
+  while (cmd[i] && cmd[i] != ' ' && cmd[i] != '\n') {
+    s[j] = cmd[i];
+    j++;
+    i++;
+  }
+}
+
+void touch(char *cmd) {
+  char file_name[64];
+  bezero(file_name, 64);
+  set_first_parm_name(cmd, file_name, 6);
+  fs_file_new(cwd, file_name);
+}
+
+void mkdir(char *cmd) {
+  char file_name[64];
+  bezero(file_name, 64);
+  set_first_parm_name(cmd, file_name, 6);
+  fs_dir_new(cwd, file_name);
+}
+
+void cd(char *cmd) {
+  char file_name[64];
+  bezero(file_name, 64);
+  set_first_parm_name(cmd, file_name, 3);
+  if (!memcmp(file_name, "..", 3)) {
+    uint32 i = strlen(cwd);
+    while (cwd[--i] != '/')
+      cwd[i] = 0;
+    return;
+  }
+  char *full_path = pmm_alloc(1);
+  bezero(full_path, PMM_FRAME_SIZE);
+  uint32 cwd_len = strlen(cwd);
+  memcpy(cwd, full_path, cwd_len);
+  uint32 f = 0;
+  if (cwd[cwd_len - 1] != '/') {
+    memcpy("/", full_path + cwd_len, 1);
+    f = 1;
+  }
+  uint32 file_name_len = strlen(file_name);
+  memcpy(file_name, full_path + cwd_len + f, file_name_len);
+
+  if (!fs_is_dir(full_path))
+    memcpy(full_path, cwd, cwd_len + file_name_len + f);
+
+  pmm_free(full_path, 1);
+}
+
+void rm(char *cmd) {
+  char file_name[64];
+  bezero(file_name, 64);
+  set_first_parm_name(cmd, file_name, 3);
+  if (!memcmp(file_name, "..", 3)) {
+    uint32 i = strlen(cwd);
+    while (cwd[--i] != '/')
+      cwd[i] = 0;
+    return;
+  }
+  char *full_path = pmm_alloc(1);
+  bezero(full_path, PMM_FRAME_SIZE);
+  uint32 cwd_len = strlen(cwd);
+  memcpy(cwd, full_path, cwd_len);
+  uint32 f = 0;
+  if (cwd[cwd_len - 1] != '/') {
+    memcpy("/", full_path + cwd_len, 1);
+    f = 1;
+  }
+  uint32 file_name_len = strlen(file_name);
+  memcpy(file_name, full_path + cwd_len + f, file_name_len);
+
+  fs_rm(full_path);
+
+  pmm_free(full_path, 1);
+}
 void shell() {
   char *ring = kbd_ring_buffer();
   char *buff = pmm_alloc(1);
@@ -20,6 +98,16 @@ void shell() {
   while (1) {
     if (tail == kbd_head()) {
       asm("hlt");
+      continue;
+    }
+
+    if (ring[tail] == '\b') {
+      tail++;
+      if (i)
+        i--;
+      buff[i] = ' ';
+      kprint_cha('\b');
+
       continue;
     }
 
@@ -37,6 +125,16 @@ void shell() {
         kprintf("%s\n", cwd);
       if (!memcmp(buff, "ls\n", 3))
         fs_ls(cwd);
+      if (!memcmp(buff, "touch ", 6))
+        touch(buff);
+      if (!memcmp(buff, "mkdir ", 6))
+        mkdir(buff);
+      if (!memcmp(buff, "cd ", 3))
+        cd(buff);
+      if (!memcmp(buff, "rm ", 3))
+        rm(buff);
+
+      bezero(buff, i);
       shell_banner();
 
     } else

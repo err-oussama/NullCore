@@ -338,7 +338,7 @@ void fs_rm(int8 *path) {
 }
 
 int fs_print_node(fs_node_t *n, fs_node_t *parent, void *ctx) {
-  kprintf("%s %i ", n->entry.name, n->entry.size);
+  kprintf("[%s:%i] ", n->entry.name, n->entry.size);
   return 0;
 }
 
@@ -359,4 +359,15 @@ void fs_dir_new(char *parent_abs_path, char *dir_name) {
 
 void fs_file_new(char *parent_abs_path, char *file_name) {
   fs_entry_new(parent_abs_path, file_name, FS_ENTRY_TYPE_FILE);
+}
+int32 fs_is_dir(int8 *path) {
+  fs_node_t node;
+  if (fs_entry_find(path, &node, NULL)) {
+    kprintf("no path: %q\n", path);
+    return 1;
+  }
+
+  if (node.entry.type == FS_ENTRY_TYPE_DIR)
+    return 0;
+  return 1;
 }
