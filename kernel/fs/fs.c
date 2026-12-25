@@ -354,11 +354,13 @@ void fs_ls(int8 *path) {
 }
 
 void fs_dir_new(char *parent_abs_path, char *dir_name) {
-  fs_entry_new(parent_abs_path, dir_name, FS_ENTRY_TYPE_DIR);
+  if (strlen(dir_name))
+    fs_entry_new(parent_abs_path, dir_name, FS_ENTRY_TYPE_DIR);
 }
 
 void fs_file_new(char *parent_abs_path, char *file_name) {
-  fs_entry_new(parent_abs_path, file_name, FS_ENTRY_TYPE_FILE);
+  if (strlen(file_name))
+    fs_entry_new(parent_abs_path, file_name, FS_ENTRY_TYPE_FILE);
 }
 int32 fs_is_dir(int8 *path) {
   fs_node_t node;

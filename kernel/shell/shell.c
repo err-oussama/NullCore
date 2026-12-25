@@ -66,6 +66,19 @@ void cd(char *cmd) {
   pmm_free(full_path, 1);
 }
 
+void set_full_path(char *file_name, char *full_path) {
+  bezero(full_path, PMM_FRAME_SIZE);
+  uint32 cwd_len = strlen(cwd);
+  memcpy(cwd, full_path, cwd_len);
+  uint32 f = 0;
+  if (cwd[cwd_len - 1] != '/') {
+    memcpy("/", full_path + cwd_len, 1);
+    f = 1;
+  }
+  uint32 file_name_len = strlen(file_name);
+  memcpy(file_name, full_path + cwd_len + f, file_name_len);
+}
+
 void rm(char *cmd) {
   char file_name[64];
   bezero(file_name, 64);
@@ -77,21 +90,42 @@ void rm(char *cmd) {
     return;
   }
   char *full_path = pmm_alloc(1);
-  bezero(full_path, PMM_FRAME_SIZE);
-  uint32 cwd_len = strlen(cwd);
-  memcpy(cwd, full_path, cwd_len);
-  uint32 f = 0;
-  if (cwd[cwd_len - 1] != '/') {
-    memcpy("/", full_path + cwd_len, 1);
-    f = 1;
-  }
-  uint32 file_name_len = strlen(file_name);
-  memcpy(file_name, full_path + cwd_len + f, file_name_len);
-
+  set_full_path(file_name, full_path);
   fs_rm(full_path);
 
   pmm_free(full_path, 1);
 }
+
+void echo(char *cmd) {
+  char file_name[64];
+  bezero(file_name, 64);
+  set_first_parm_name(cmd, file_name, 5);
+  uint32 file_name_len = strlen(file_name);
+  uint32 data_len = strlen(cmd) - (file_name_len + 7);
+  char *data = cmd + file_name_len + 6;
+  char *full_path = pmm_alloc(1);
+  set_full_path(file_name, full_path);
+  fs_write(full_path, MAX_INT, (rbuf_t){data, data_len});
+  pmm_free(full_path, 1);
+}
+
+void cat(char *cmd) {
+  char file_name[64];
+  bezero(file_name, 64);
+  set_first_parm_name(cmd, file_name, 4);
+  char *full_path = pmm_alloc(1);
+  set_full_path(file_name, full_path);
+  char *buff = pmm_alloc(1);
+  bezero(buff, PMM_FRAME_SIZE);
+
+  fs_read(full_path, 0, (wbuf_t){buff, PMM_FRAME_SIZE});
+  kprint_str(buff);
+  kprint_cha('\n');
+
+  pmm_free(full_path, 1);
+  pmm_free(buff, 1);
+}
+
 void shell() {
   char *ring = kbd_ring_buffer();
   char *buff = pmm_alloc(1);
@@ -106,8 +140,9 @@ void shell() {
 
     if (ring[tail] == '\b') {
       tail++;
-      if (i)
-        i--;
+      if (!i)
+        continue;
+      i--;
       buff[i] = ' ';
       kprint_cha('\b');
 
@@ -136,6 +171,10 @@ void shell() {
         cd(buff);
       if (!memcmp(buff, "rm ", 3))
         rm(buff);
+      if (!memcmp(buff, "echo ", 5))
+        echo(buff);
+      if (!memcmp(buff, "cat ", 4))
+        cat(buff);
 
       bezero(buff, i);
       shell_banner();
