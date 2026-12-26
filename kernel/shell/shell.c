@@ -14,6 +14,9 @@ void shell_banner() { kprintf("%s$ ", cwd); }
 
 void set_first_parm_name(char *cmd, char *s, uint32 i) {
   uint32 j = 0;
+
+  while (cmd[i] && cmd[i] == ' ')
+    i++;
   while (cmd[i] && cmd[i] != ' ' && cmd[i] != '\n') {
     s[j] = cmd[i];
     j++;
@@ -25,6 +28,9 @@ void touch(char *cmd) {
   char file_name[64];
   bezero(file_name, 64);
   set_first_parm_name(cmd, file_name, 6);
+  for (uint32 i = 0; file_name[i]; i++)
+    if (file_name[i] == '/')
+      return;
   fs_file_new(cwd, file_name);
 }
 
@@ -32,6 +38,10 @@ void mkdir(char *cmd) {
   char file_name[64];
   bezero(file_name, 64);
   set_first_parm_name(cmd, file_name, 6);
+  for (uint32 i = 0; file_name[i]; i++)
+    if (file_name[i] == '/')
+      return;
+
   fs_dir_new(cwd, file_name);
 }
 
@@ -45,7 +55,6 @@ void cd(char *cmd) {
       cwd[i] = 0;
     if (i)
       cwd[i] = 0;
-
     return;
   }
   char *full_path = pmm_alloc(1);
@@ -83,6 +92,11 @@ void rm(char *cmd) {
   char file_name[64];
   bezero(file_name, 64);
   set_first_parm_name(cmd, file_name, 3);
+  if (!strlen(file_name))
+    return;
+  for (uint32 i = 0; file_name[i]; i++)
+    if (file_name[i] == '/')
+      return;
   if (!memcmp(file_name, "..", 3)) {
     uint32 i = strlen(cwd);
     while (cwd[--i] != '/')
@@ -91,7 +105,15 @@ void rm(char *cmd) {
   }
   char *full_path = pmm_alloc(1);
   set_full_path(file_name, full_path);
-  fs_rm(full_path);
+  uint32 full_path_len = strlen(full_path);
+  for (uint32 i = 0; i < full_path_len - 1; i++)
+    if (full_path[i] == '/' && full_path[i + 1] == '/')
+      return;
+  kprintf("[RM]%s\n", full_path);
+  if (strlen(full_path) > 1)
+    fs_rm(full_path);
+  else
+    kprintf("[RM] not allowed to remove '/'");
 
   pmm_free(full_path, 1);
 }
@@ -100,6 +122,10 @@ void echo(char *cmd) {
   char file_name[64];
   bezero(file_name, 64);
   set_first_parm_name(cmd, file_name, 5);
+  for (uint32 i = 0; file_name[i]; i++)
+    if (file_name[i] == '/')
+      return;
+
   uint32 file_name_len = strlen(file_name);
   uint32 data_len = strlen(cmd) - (file_name_len + 7);
   char *data = cmd + file_name_len + 6;
@@ -113,12 +139,16 @@ void cat(char *cmd) {
   char file_name[64];
   bezero(file_name, 64);
   set_first_parm_name(cmd, file_name, 4);
+  for (uint32 i = 0; file_name[i]; i++)
+    if (file_name[i] == '/')
+      return;
   char *full_path = pmm_alloc(1);
   set_full_path(file_name, full_path);
   char *buff = pmm_alloc(1);
   bezero(buff, PMM_FRAME_SIZE);
 
-  fs_read(full_path, 0, (wbuf_t){buff, PMM_FRAME_SIZE});
+  uint32 r = fs_read(full_path, 0, (wbuf_t){buff, PMM_FRAME_SIZE});
+  kprintf("%u\n", r);
   kprint_str(buff);
   kprint_cha('\n');
 
@@ -159,22 +189,24 @@ void shell() {
       i = 0;
       if (!memcmp(buff, "clear\n", 6))
         vga_clear_screen();
-      if (!memcmp(buff, "pwd\n", 4))
+      else if (!memcmp(buff, "pwd\n", 4))
         kprintf("%s\n", cwd);
-      if (!memcmp(buff, "ls\n", 3))
+      else if (!memcmp(buff, "ls\n", 3))
         fs_ls(cwd);
-      if (!memcmp(buff, "touch ", 6))
+      else if (!memcmp(buff, "touch ", 6))
         touch(buff);
-      if (!memcmp(buff, "mkdir ", 6))
+      else if (!memcmp(buff, "mkdir ", 6))
         mkdir(buff);
-      if (!memcmp(buff, "cd ", 3))
+      else if (!memcmp(buff, "cd ", 3))
         cd(buff);
-      if (!memcmp(buff, "rm ", 3))
+      else if (!memcmp(buff, "rm ", 3))
         rm(buff);
-      if (!memcmp(buff, "echo ", 5))
+      else if (!memcmp(buff, "echo ", 5))
         echo(buff);
-      if (!memcmp(buff, "cat ", 4))
+      else if (!memcmp(buff, "cat ", 4))
         cat(buff);
+      else
+        kprintf("not supported cmd\n");
 
       bezero(buff, i);
       shell_banner();
