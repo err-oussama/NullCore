@@ -148,8 +148,10 @@ void cat(char *cmd) {
   bezero(buff, PMM_FRAME_SIZE);
 
   uint32 r = fs_read(full_path, 0, (wbuf_t){buff, PMM_FRAME_SIZE});
-  kprintf("%u\n", r);
+  buff[r] = 0;
+  kprint_cha('\'');
   kprint_str(buff);
+  kprint_cha('\'');
   kprint_cha('\n');
 
   pmm_free(full_path, 1);

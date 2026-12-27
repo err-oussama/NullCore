@@ -21,6 +21,8 @@ uint32 fs_entry_read(fs_node_t *node, uint32 offset, wbuf_t buffer) {
     buffer.ptr += fs_sector_size() - 1;
     sector_index++;
   }
+  if (count - node->entry.size < fs_fs()->disk.sector_size)
+    return node->entry.size;
   return count;
 }
 
