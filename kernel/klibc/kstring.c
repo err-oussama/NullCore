@@ -19,7 +19,7 @@ void memcpy(const void *src, void *dest, uint32 size) {
   if (!size)
     return;
 
-  if (src < dest) {
+  if (src > dest) {
     i = -1;
     while (++i < size)
       d[i] = s[i];

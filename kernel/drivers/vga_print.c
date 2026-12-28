@@ -1,6 +1,6 @@
 #include "vga_print.h"
 #include "types.h"
-
+#include <kstring.h>
 /*
 
 Video Graphics Array (VGA) -- Text Mode Memory layout
@@ -45,8 +45,20 @@ void vga_put_char(uint8 c, int fg, int bg) {
     vga_offset++;
   }
 
-  vga_offset = vga_offset >= VGA_MAX_COL * VGA_MAX_ROW ? 0 : vga_offset;
+  if (vga_offset >= VGA_MAX_COL * VGA_MAX_ROW) {
+
+    uint32 col_n = VGA_MAX_ROW - 1;
+    void *src = (void *)&vga[VGA_MAX_COL];
+    void *dst = (void *)vga;
+    uint32 size = sizeof(uint16) * VGA_MAX_COL * col_n;
+    memcpy(src, dst, size);
+
+    uint32 stop = VGA_MAX_COL * col_n;
+    while (--vga_offset > stop)
+      vga[vga_offset] = ((bg << 4 | fg) << 8) | ' ';
+  }
 }
+
 void vga_print_str(char *str, int fg, int bg) {
   while (*str)
     vga_put_char(*str++, fg, bg);
