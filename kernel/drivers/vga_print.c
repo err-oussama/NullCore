@@ -29,6 +29,8 @@ void vga_clear_screen() {
 void vga_put_char(uint8 c, int fg, int bg) {
 
   switch (c) {
+  case '\0':
+    return;
 
   case '\b':
     if (vga_offset)
