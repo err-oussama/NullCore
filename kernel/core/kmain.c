@@ -1,4 +1,5 @@
 #include <ata.h>
+#include <eth.h>
 #include <fs.h>
 #include <kernel.h>
 #include <kprint.h>
@@ -6,6 +7,7 @@
 #include <multiboot_metadata.h>
 #include <pmm.h>
 #include <shell.h>
+#include <task.h>
 #include <types.h>
 
 void banner() {
@@ -19,5 +21,6 @@ void kmain(multiboot_info *boot_info) {
   banner();
   fs_disk_init();
 
-  shell();
+  create_task(eth_listenr);
+  /* shell(); */
 }

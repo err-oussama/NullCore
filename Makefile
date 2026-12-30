@@ -30,6 +30,7 @@ C_OBJ   := $(C_SRC:.c=.o)
 
 # Header 
 INCL   	:= 	-I./kernel/interrupts/ \
+						-I./kernel/services/ \
 						-I./kernel/drivers/ \
 						-I./kernel/include/ \
 						-I./kernel/process/ \
