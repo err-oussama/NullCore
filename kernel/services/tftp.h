@@ -2,17 +2,30 @@
 #define TFTP_H
 #include <types.h>
 
-typedef struct {
-  uint16 opcode;
-  char filename[];
-  // char mode[];
-} tftp_rrq_t;
+/*
+        opcode   	operation
+        1					Read Request (RRQ)
+        2					Write Request (WRQ)
+        3					Data (DATA)
+        4					Acknowledgment (ACK)
+        5					Error (ERROR)
+*/
+
+/*
+        request mode: case-insensative
+        - netascii
+        - octet
+        - mail
+*/
 
 typedef struct {
   uint16 opcode;
   char filename[];
   // char mode[];
-} tftp_wrq_t;
+} tftp_rq_t;
+
+typedef tftp_rq_t tftp_rrq_t;
+typedef tftp_rq_t tftp_wrq_t;
 
 typedef struct {
   uint16 opcode;
