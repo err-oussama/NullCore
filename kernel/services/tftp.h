@@ -18,6 +18,12 @@
         - mail
 */
 
+#define TFTP_RRQ 1
+#define TFTP_WRQ 2
+#define TFTP_DATA 3
+#define TFTP_ACK 4
+#define TFTP_ERR 5
+
 typedef struct {
   uint16 opcode;
   char filename[];
@@ -44,4 +50,5 @@ typedef struct {
   char err_msg[];
 } tftp_err_t;
 
+void tftp_dump(void *data);
 #endif

@@ -4,6 +4,7 @@
 #include <kprint.h>
 #include <kstring.h>
 #include <pmm.h>
+#include <tftp.h>
 #include <types.h>
 #include <udp.h>
 
@@ -47,5 +48,6 @@ void udp_send(uint8 *dest_ip, uint16 src_port, uint16 dest_port, void *payload,
 void udp_handler(uint32 pseudo_sum, udp_t *datagram, uint16 len) {
   if (!checksum_is_valid(datagram, len, pseudo_sum))
     return;
-  udp_dump(datagram);
+  /* udp_dump(datagram); */
+  tftp_dump(datagram->payload);
 }
